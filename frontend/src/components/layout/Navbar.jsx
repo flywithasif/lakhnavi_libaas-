@@ -54,15 +54,15 @@ export default function Navbar() {
   return (
     <header className="relative z-40 w-full">
       {/* MAIN PEACH HEADER */}
-      <div className="bg-[#F7DCD5] border-b border-[#D8C9B9]">
+      <div className="bg-[#02142E] border-b border-[#D8C9B9]">
         <div className="mx-auto grid max-w-[1800px] grid-cols-2 items-center gap-4 px-4 py-4 sm:px-7 lg:grid-cols-[190px_minmax(300px,1fr)_390px] lg:gap-6 lg:px-10 lg:py-5">
 
           {/* LOGO */}
           <Link to="/" className="flex w-fit shrink-0 items-center justify-center">
             <img
               src="/logo/logo.png"
-              alt="Lakhnavi Libaas - The Art of Elegance"
-              className="h-[76px] w-[76px] shrink-0 object-contain sm:h-[88px] sm:w-[88px] lg:h-[96px] lg:w-[96px]"
+              alt="Lakhnavi Libaas"
+              className="h-[66px] w-[66px] object-contain sm:h-[72px] sm:w-[72px]"
             />
           </Link>
 
@@ -86,32 +86,39 @@ export default function Navbar() {
 
           {/* ACCOUNT / WISHLIST / CART */}
           <div className="hidden items-center justify-end gap-5 lg:flex xl:gap-7">
-            <Link to="/login" className="flex items-center gap-3 text-[#30242A] transition hover:text-[#D8BD83]">
-              <UserRound size={25} strokeWidth={1.7} />
+
+            <Link to="/login"
+              style={{ color: "#FFFFFF" }}
+              className="flex items-center gap-3 transition hover:opacity-80">
+              <UserRound size={25} strokeWidth={1.8} color="#FFFFFF" />
               <span>
-                <small className="block text-[10px] text-[#76635B]">Hello, Sign in</small>
-                <strong className="text-[14px] font-semibold">Account</strong>
+                <small style={{ color: "#FFFFFF" }} className="block text-[10px]">Hello, Sign in</small>
+                <strong style={{ color: "#FFFFFF" }} className="text-[14px] font-semibold">Account</strong>
               </span>
             </Link>
 
-            <Link to="/wishlist" className="relative flex items-center gap-3 text-[#30242A] transition hover:text-[#D8BD83]">
-              <Heart size={25} strokeWidth={1.7} />
+            <Link to="/wishlist"
+              style={{ color: "#FFFFFF" }}
+              className="relative flex items-center gap-3 transition hover:opacity-80">
+              <Heart size={29} strokeWidth={1.8} color="#FFFFFF" />
               <span>
-                <small className="block text-[10px] text-[#76635B]">Saved</small>
-                <strong className="text-[14px] font-semibold">Wishlist</strong>
+                <small style={{ color: "#FFFFFF" }} className="block text-[10px]">Saved</small>
+                <strong style={{ color: "#FFFFFF" }} className="text-[14px] font-semibold">Wishlist</strong>
               </span>
               {wishlistCount > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#172640] px-1 text-[9px] text-white">
+                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#A65B43] px-1 text-[9px] text-white">
                   {wishlistCount}
                 </span>
               )}
             </Link>
 
-            <Link to="/cart" className="relative flex items-center gap-3 text-[#30242A] transition hover:text-[#D8BD83]">
-              <ShoppingBag size={25} strokeWidth={1.7} />
+            <Link to="/cart"
+              style={{ color: "#FFFFFF" }}
+              className="relative flex items-center gap-3 transition hover:opacity-80">
+              <ShoppingBag size={29} strokeWidth={1.8} color="#FFFFFF" />
               <span>
-                <small className="block text-[10px] text-[#76635B]">Shopping</small>
-                <strong className="text-[14px] font-semibold">Cart</strong>
+                <small style={{ color: "#FFFFFF" }} className="block text-[10px]">Shopping</small>
+                <strong style={{ color: "#FFFFFF" }} className="text-[14px] font-semibold">Cart</strong>
               </span>
               <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#C96A4B] px-1 text-[10px] font-semibold text-white">
                 {cartCount}
@@ -147,16 +154,16 @@ export default function Navbar() {
       </div>
 
       {/* MINT GREEN NAVIGATION */}
-      <nav className="hidden border-b border-[#263750] bg-[#142238] lg:block">
+      <nav className="hidden border-b border-[#E8BFB5] bg-[#F7DCD5] lg:block">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-5 overflow-x-auto px-8">
           {navLinks.map((item) => (
             <Link
               key={item.label}
               to={item.to}
-              className="group relative flex h-[42px] shrink-0 items-center text-[12px] font-semibold tracking-[0.6px] transition hover:text-[#D8BD83]" style={{ color: "#FFF8EF" }}
+              className="group relative flex h-[42px] shrink-0 items-center text-[12px] font-semibold tracking-[0.6px] transition hover:text-[#D8BD83]" style={{ color: "#172640" }}
             >
               {item.label}
-              <span className="absolute bottom-0 left-0 h-[3px] w-0 rounded-full bg-[#D8BD83] transition-all duration-300 group-hover:w-full" />
+              <span className="absolute bottom-0 left-0 h-[3px] w-0 rounded-full bg-[#96764E] transition-all duration-300 group-hover:w-full" />
             </Link>
           ))}
         </div>
@@ -200,6 +207,15 @@ export default function Navbar() {
     </header>
   );
 }
+
+
+
+
+
+
+
+
+
 
 
 

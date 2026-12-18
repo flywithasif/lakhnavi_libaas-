@@ -9,6 +9,7 @@ import OrderSuccess from "./pages/OrderSuccess"
 import Wishlist from "./pages/Wishlist"
 import About from "./pages/About"
 import Auth from "./pages/Auth"
+import InformationPage from "./pages/InformationPage"
 import { CartProvider } from "./context/CartContext"
 import { WishlistProvider } from "./context/WishlistContext"
 
@@ -27,6 +28,17 @@ function StorePages() {
         <Route path="/order-success/:id" element={<OrderSuccess />} />
         <Route path="/wishlist" element={<Wishlist />} />
         <Route path="/about" element={<About />} />
+        <Route path="/terms" element={<InformationPage />} />
+        <Route path="/shipping-policy" element={<InformationPage />} />
+        <Route path="/return-policy" element={<InformationPage />} />
+        <Route path="/cancellation-policy" element={<InformationPage />} />
+        <Route path="/privacy-policy" element={<InformationPage />} />
+        <Route path="/contact" element={<InformationPage />} />
+        <Route path="/faq" element={<InformationPage />} />
+        <Route path="/authenticity" element={<InformationPage />} />
+        <Route path="/careers" element={<InformationPage />} />
+        <Route path="/track-order" element={<InformationPage />} />
+        <Route path="/payment-security" element={<InformationPage />} />
         <Route path="*" element={<Home />} />
       </Routes>
     </MainLayout>
@@ -49,3 +61,4 @@ function App() {
 }
 
 export default App
+
