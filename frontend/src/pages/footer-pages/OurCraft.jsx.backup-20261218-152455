@@ -1,0 +1,11 @@
+﻿import ContentPage from "./ContentPage"
+
+export default function OurCraft() {
+  return (
+    <ContentPage
+      title={"Our Craftsmanship"}
+      subtitle={"Celebrating the art of Indian craftsmanship."}
+      sections={["Craft \u0026 Detail","Discover the artistry and techniques behind our collections. Product-specific details are provided on each product page."]}
+    />
+  )
+}

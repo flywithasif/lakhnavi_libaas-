@@ -1,4 +1,5 @@
 ﻿import { Truck, ShieldCheck, CreditCard, Mail, Phone, MapPin, Clock } from "lucide-react"
+import { Link } from "react-router-dom"
 
 const columns = [
   {
@@ -137,7 +138,7 @@ export default function Footer() {
             <ul className="space-y-5">
               {col.links.map(([label, href]) => (
                 <li key={label}>
-                  <a href={href} className="text-[13px] text-[#B8B1BC] transition hover:text-[#E4C99B]">{label}</a>
+                  <Link to={href} className="text-[13px] text-[#B8B1BC] transition hover:text-[#E4C99B]">{label}</Link>
                 </li>
               ))}
             </ul>
@@ -180,5 +181,7 @@ export default function Footer() {
     </footer>
   )
 }
+
+
 
 

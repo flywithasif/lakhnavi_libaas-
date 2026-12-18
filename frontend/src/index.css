@@ -48,3 +48,46 @@ img {
   background: #ad9066;
   color: white;
 }
+
+/* LAKHNAVI GLOBAL BUTTON SYSTEM */
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Smooth interaction for coloured buttons and CTA links */
+button[class*="bg-"],
+a[class*="bg-"] {
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* Consistent premium hover across primary and secondary CTAs */
+button[class*="bg-"]:not(:disabled):hover,
+a[class*="bg-"]:hover {
+  background-color: #542e35 !important;
+  border-color: #542e35 !important;
+  color: #ffffff !important;
+}
+
+/* Disabled controls must not change on hover */
+button:disabled,
+button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button:disabled:hover,
+button[aria-disabled="true"]:hover {
+  filter: none;
+}
+
+/* Visible keyboard focus */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #ad9066;
+  outline-offset: 3px;
+}

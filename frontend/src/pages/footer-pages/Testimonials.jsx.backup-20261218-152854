@@ -1,0 +1,11 @@
+﻿import ContentPage from "./ContentPage"
+
+export default function Testimonials() {
+  return (
+    <ContentPage
+      title={"Customer Stories"}
+      subtitle={"Experiences from the Lakhnavi Libaas community."}
+      sections={["Customer Experiences","Customer stories and verified feedback will be featured here as they become available."]}
+    />
+  )
+}

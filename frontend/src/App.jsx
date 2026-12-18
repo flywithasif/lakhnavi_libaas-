@@ -9,9 +9,29 @@ import OrderSuccess from "./pages/OrderSuccess"
 import Wishlist from "./pages/Wishlist"
 import About from "./pages/About"
 import Auth from "./pages/Auth"
-import InformationPage from "./pages/InformationPage"
+import Offers from "./pages/Offers"
+import Contact from "./pages/Contact"
 import { CartProvider } from "./context/CartContext"
 import { WishlistProvider } from "./context/WishlistContext"
+
+import Terms from "./pages/footer-pages/Terms"
+import ShippingPolicy from "./pages/footer-pages/ShippingPolicy"
+import ReturnPolicy from "./pages/footer-pages/ReturnPolicy"
+import CancellationPolicy from "./pages/footer-pages/CancellationPolicy"
+import PrivacyPolicy from "./pages/footer-pages/PrivacyPolicy"
+import FAQ from "./pages/footer-pages/FAQ"
+import Authenticity from "./pages/footer-pages/Authenticity"
+import Careers from "./pages/footer-pages/Careers"
+import TrackOrder from "./pages/footer-pages/TrackOrder"
+import PaymentSecurity from "./pages/footer-pages/PaymentSecurity"
+import Sitemap from "./pages/footer-pages/Sitemap"
+import Blogs from "./pages/footer-pages/Blogs"
+import OurCraft from "./pages/footer-pages/OurCraft"
+import Testimonials from "./pages/footer-pages/Testimonials"
+import OurHeritage from "./pages/footer-pages/OurHeritage"
+import Sustainability from "./pages/footer-pages/Sustainability"
+import SizeGuide from "./pages/footer-pages/SizeGuide"
+import GrievanceRedressal from "./pages/footer-pages/GrievanceRedressal"
 
 function StorePages() {
   return (
@@ -27,18 +47,31 @@ function StorePages() {
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-success/:id" element={<OrderSuccess />} />
         <Route path="/wishlist" element={<Wishlist />} />
+
         <Route path="/about" element={<About />} />
-        <Route path="/terms" element={<InformationPage />} />
-        <Route path="/shipping-policy" element={<InformationPage />} />
-        <Route path="/return-policy" element={<InformationPage />} />
-        <Route path="/cancellation-policy" element={<InformationPage />} />
-        <Route path="/privacy-policy" element={<InformationPage />} />
-        <Route path="/contact" element={<InformationPage />} />
-        <Route path="/faq" element={<InformationPage />} />
-        <Route path="/authenticity" element={<InformationPage />} />
-        <Route path="/careers" element={<InformationPage />} />
-        <Route path="/track-order" element={<InformationPage />} />
-        <Route path="/payment-security" element={<InformationPage />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/offers" element={<Offers />} />
+        <Route path="/new-arrivals" element={<Shop initialCollection="new-arrivals" />} />
+
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/shipping-policy" element={<ShippingPolicy />} />
+        <Route path="/return-policy" element={<ReturnPolicy />} />
+        <Route path="/cancellation-policy" element={<CancellationPolicy />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/faq" element={<FAQ />} />
+        <Route path="/authenticity" element={<Authenticity />} />
+        <Route path="/careers" element={<Careers />} />
+        <Route path="/track-order" element={<TrackOrder />} />
+        <Route path="/payment-security" element={<PaymentSecurity />} />
+        <Route path="/sitemap" element={<Sitemap />} />
+        <Route path="/blogs" element={<Blogs />} />
+        <Route path="/our-craft" element={<OurCraft />} />
+        <Route path="/testimonials" element={<Testimonials />} />
+        <Route path="/our-heritage" element={<OurHeritage />} />
+        <Route path="/sustainability" element={<Sustainability />} />
+        <Route path="/size-guide" element={<SizeGuide />} />
+        <Route path="/grievance-redressal" element={<GrievanceRedressal />} />
+
         <Route path="*" element={<Home />} />
       </Routes>
     </MainLayout>
@@ -61,4 +94,3 @@ function App() {
 }
 
 export default App
-
