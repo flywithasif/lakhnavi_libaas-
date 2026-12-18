@@ -1,4 +1,5 @@
-﻿import { Routes, Route } from "react-router-dom"
+﻿import { useEffect } from "react"
+import { Routes, Route, useLocation } from "react-router-dom"
 import MainLayout from "./layouts/MainLayout"
 import Home from "./pages/Home"
 import Shop from "./pages/Shop"
@@ -33,6 +34,20 @@ import Sustainability from "./pages/footer-pages/Sustainability"
 import SizeGuide from "./pages/footer-pages/SizeGuide"
 import GrievanceRedressal from "./pages/footer-pages/GrievanceRedressal"
 
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant"
+    })
+  }, [pathname])
+
+  return null
+}
+
 function StorePages() {
   return (
     <MainLayout>
@@ -47,6 +62,10 @@ function StorePages() {
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-success/:id" element={<OrderSuccess />} />
         <Route path="/wishlist" element={<Wishlist />} />
+
+        <Route path="/login" element={<Auth mode="login" />} />
+        <Route path="/register" element={<Auth mode="register" />} />
+        <Route path="/forgot-password" element={<Auth mode="forgot" />} />
 
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
@@ -82,10 +101,8 @@ function App() {
   return (
     <CartProvider>
       <WishlistProvider>
+        <ScrollToTop />
         <Routes>
-          <Route path="/login" element={<Auth mode="login" />} />
-          <Route path="/register" element={<Auth mode="register" />} />
-          <Route path="/forgot-password" element={<Auth mode="forgot" />} />
           <Route path="*" element={<StorePages />} />
         </Routes>
       </WishlistProvider>

@@ -5,27 +5,21 @@ const columns = [
   {
     title: "QUICK LINKS",
     links: [
-      ["What Is Lakhnavi Libaas", "/about"],
-      ["Contact Us", "/contact"],
-      ["Exclusive Offers", "/offers"],
+      ["Shop All Collections", "/shop"],
       ["New Arrivals", "/new-arrivals"],
-      ["Sitemap", "/sitemap"],
+      ["Exclusive Offers", "/offers"],
       ["Blogs", "/blogs"],
-      ["FAQs", "/faq"],
-      ["Order Tracking", "/track-order"],
-      ["Shop All Collections", "/shop"]
+      ["Sitemap", "/sitemap"]
     ]
   },
   {
     title: "BRAND",
     links: [
       ["About Us", "/about"],
-      ["Who We Are", "/about"],
       ["Our Craftsmanship", "/our-craft"],
       ["Authenticity", "/authenticity"],
-      ["Our Collections", "/shop"],
-      ["Customer Stories", "/testimonials"],
       ["Our Heritage", "/our-heritage"],
+      ["Customer Stories", "/testimonials"],
       ["Sustainability", "/sustainability"],
       ["Careers", "/careers"]
     ]
@@ -34,24 +28,20 @@ const columns = [
     title: "CUSTOMER CARE",
     links: [
       ["Contact Us", "/contact"],
-      ["Customer Support", "/contact"],
       ["FAQs", "/faq"],
       ["Order Tracking", "/track-order"],
-      ["Shipping Information", "/shipping-policy"],
-      ["Returns & Exchanges", "/return-policy"],
       ["Size Guide", "/size-guide"]
     ]
   },
   {
     title: "POLICIES & INFORMATION",
     links: [
-      ["Cancellation & Return", "/return-policy"],
-      ["Terms & Conditions", "/terms"],
       ["Shipping & Delivery", "/shipping-policy"],
-      ["Return and Refund Policy", "/return-policy"],
+      ["Returns & Refunds", "/return-policy"],
+      ["Terms & Conditions", "/terms"],
       ["Payment & Security", "/payment-security"],
       ["Privacy Policy", "/privacy-policy"],
-      ["Order Cancellation Policy", "/cancellation-policy"],
+      ["Cancellation Policy", "/cancellation-policy"],
       ["Grievance Redressal", "/grievance-redressal"]
     ]
   }
@@ -75,12 +65,7 @@ const socials = [
     color: "#FF0000",
     svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7a3 3 0 0 0-2.1-2.1C19 4.4 12 4.4 12 4.4s-7 0-8.9.5A3 3 0 0 0 1 7a31 31 0 0 0-.5 5 31 31 0 0 0 .5 5 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5A3 3 0 0 0 23 17a31 31 0 0 0 .5-5 31 31 0 0 0-.5-5ZM9.6 15.5v-7l6 3.5z"/></svg>'
   },
-  {
-    name: "WhatsApp",
-    href: "https://wa.me/919217873328",
-    color: "#25D366",
-    svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5Z"/><path d="M8 8.2c.4-.7.8-.6 1.1-.6l.8 1.8-.8 1c.7 1.5 1.8 2.5 3.3 3.2l.9-.9 1.8.8"/></svg>'
-  }
+
 ]
 
 export default function Footer() {
@@ -96,20 +81,7 @@ export default function Footer() {
             curated ethnic wear celebrating traditional craftsmanship and
             modern elegance.
           </p>
-          <div className="mt-6 space-y-3 text-sm text-[#B8B1BC]">
-            <a href="mailto:support@lakhnavilibaas.com" className="flex items-center gap-3 hover:text-[#E4C99B]">
-              <Mail size={17} className="text-[#D58A58]" /> support@lakhnavilibaas.com
-            </a>
-            <a href="tel:+919217873328" className="flex items-center gap-3 hover:text-[#E4C99B]">
-              <Phone size={17} className="text-[#D58A58]" /> +91-92178 73328
-            </a>
-            <a href="https://wa.me/919217873328" className="flex items-center gap-3 hover:text-[#E4C99B]">
-              <span className="text-[#25D366]">●</span> WhatsApp Support
-            </a>
-            <p className="flex items-center gap-3">
-              <MapPin size={17} className="text-[#D58A58]" /> Serving customers across India
-            </p>
-          </div>
+          
 
           <h4 className="mt-8 text-xs font-bold tracking-widest text-[#E4C06A]">FOLLOW LAKHNAVI LIBAAS</h4>
           <div className="mt-4 flex gap-3">
@@ -181,6 +153,7 @@ export default function Footer() {
     </footer>
   )
 }
+
 
 
 
