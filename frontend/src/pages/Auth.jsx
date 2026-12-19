@@ -161,7 +161,7 @@ export default function Auth({ mode = "login" }) {
         })
       )
 
-      navigate("/")
+      navigate("/account")
     } catch {
       setError("Unable to sign in. Please try again.")
     } finally {
@@ -218,7 +218,7 @@ export default function Auth({ mode = "login" }) {
         })
       )
 
-      navigate("/")
+      navigate("/account")
     } catch {
       setError("Unable to create your account. Please try again.")
     } finally {
@@ -306,6 +306,52 @@ export default function Auth({ mode = "login" }) {
     }
   }
 
+  async function handleDemoLogin() {
+    resetMessages()
+    setBusy(true)
+
+    try {
+      const demoEmail = "demo@lakhnavi.com"
+      const demoPassword = "Demo@123"
+      const users = readUsers()
+      const passwordHash = await hashPassword(demoPassword)
+
+      const demoUser = {
+        id: "LLU-DEMO-001",
+        name: "Lakhnavi Demo Customer",
+        email: demoEmail,
+        phone: "9999999999",
+        passwordHash,
+        createdAt: new Date().toISOString()
+      }
+
+      const updatedUsers = users.some((user) => user.email === demoEmail)
+        ? users.map((user) => user.email === demoEmail ? demoUser : user)
+        : [...users, demoUser]
+
+      localStorage.setItem("lakhnavi-demo-users", JSON.stringify(updatedUsers))
+
+      sessionStorage.setItem(
+        "lakhnavi-demo-session",
+        JSON.stringify({
+          name: demoUser.name,
+          email: demoUser.email,
+          loggedInAt: new Date().toISOString()
+        })
+      )
+
+      localStorage.setItem("ll_customer_session", JSON.stringify({
+        name: demoUser.name,
+        email: demoUser.email
+      }))
+
+      navigate("/account")
+    } catch {
+      setError("Demo login failed. Please try again.")
+    } finally {
+      setBusy(false)
+    }
+  }
   if (mode === "forgot") {
     return (
       <AuthShell mode="forgot">
@@ -558,6 +604,19 @@ export default function Auth({ mode = "login" }) {
         </button>
       </form>
 
+      <button
+        type="button"
+        onClick={handleDemoLogin}
+        disabled={busy}
+        className="mt-4 w-full border border-[#a98450] bg-[#f4efe6] px-6 py-4 text-[10px] tracking-[0.2em] text-[#514333] transition hover:bg-[#e9dfcf] disabled:opacity-50"
+      >
+        {busy ? "PLEASE WAIT..." : "CONTINUE WITH DEMO ACCOUNT"}
+      </button>
+
+      <p className="mt-3 text-center text-[10px] text-[#8b8176]">
+        Demo: demo@lakhnavi.com / Demo@123
+      </p>
+
       <div className="my-8 flex items-center gap-4">
         <span className="h-px flex-1 bg-[#e9e2d8]" />
         <span className="text-[9px] uppercase tracking-widest text-[#aaa196]">New here?</span>
@@ -574,3 +633,4 @@ export default function Auth({ mode = "login" }) {
     </AuthShell>
   )
 }
+

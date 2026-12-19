@@ -50,12 +50,12 @@ img {
 }
 
 /* LAKHNAVI GLOBAL BUTTON SYSTEM */
+/* Keep component-specific hover colors intact */
 button,
 a {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Smooth interaction for coloured buttons and CTA links */
 button[class*="bg-"],
 a[class*="bg-"] {
   transition:
@@ -65,29 +65,78 @@ a[class*="bg-"] {
     box-shadow 220ms ease;
 }
 
-/* Consistent premium hover across primary and secondary CTAs */
-button[class*="bg-"]:not(:disabled):hover,
-a[class*="bg-"]:hover {
-  background-color: #542e35 !important;
-  border-color: #542e35 !important;
-  color: #ffffff !important;
-}
-
-/* Disabled controls must not change on hover */
+/* Disabled controls */
 button:disabled,
 button[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.45;
 }
 
-button:disabled:hover,
-button[aria-disabled="true"]:hover {
-  filter: none;
-}
-
-/* Visible keyboard focus */
+/* Keyboard accessibility */
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid #ad9066;
   outline-offset: 3px;
 }
+
+/* =====================================================
+   LAKHNAVI LIBAAS - GLOBAL BUTTON CONTRAST FIX
+   ===================================================== */
+
+/* Dark solid buttons: white text and icons */
+button[class*="bg-brand-dark"],
+a[class*="bg-brand-dark"],
+button[class*="bg-brand-burgundy"],
+a[class*="bg-brand-burgundy"],
+button[class*="bg-[#02142e]"],
+a[class*="bg-[#02142e]"] {
+  color: #ffffff !important;
+}
+
+/* Gold solid buttons: navy text and icons */
+button[class*="bg-brand-gold"],
+a[class*="bg-brand-gold"],
+button[class*="bg-[#a17c50]"],
+a[class*="bg-[#a17c50]"],
+button[class*="bg-[#ad9066]"],
+a[class*="bg-[#ad9066]"] {
+  color: #02142e !important;
+}
+
+/* Keep child labels and icons readable */
+button[class*="bg-brand-dark"] *,
+a[class*="bg-brand-dark"] *,
+button[class*="bg-brand-burgundy"] *,
+a[class*="bg-brand-burgundy"] *,
+button[class*="bg-brand-gold"] *,
+a[class*="bg-brand-gold"] * {
+  color: inherit !important;
+}
+
+/* Dark hover backgrounds always use white text */
+button[class*="hover:bg-brand-burgundy"]:hover,
+a[class*="hover:bg-brand-burgundy"]:hover,
+button[class*="hover:bg-brand-dark"]:hover,
+a[class*="hover:bg-brand-dark"]:hover {
+  color: #ffffff !important;
+}
+
+button[class*="hover:bg-brand-burgundy"]:hover *,
+a[class*="hover:bg-brand-burgundy"]:hover *,
+button[class*="hover:bg-brand-dark"]:hover *,
+a[class*="hover:bg-brand-dark"]:hover * {
+  color: inherit !important;
+}
+
+/* Smooth and accessible interaction */
+button,
+a[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #ad9066;
+  outline-offset: 3px;
+}
+

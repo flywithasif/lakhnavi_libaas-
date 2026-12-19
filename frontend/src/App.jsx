@@ -13,7 +13,11 @@ import Auth from "./pages/Auth"
 import Offers from "./pages/Offers"
 import Contact from "./pages/Contact"
 import { CartProvider } from "./context/CartContext"
+import { AccountProvider } from "./context/AccountContext"
 import { WishlistProvider } from "./context/WishlistContext"
+import AdminLayout from "./admin/layouts/AdminLayout"
+import AdminDashboard from "./admin/pages/AdminDashboard"
+import AdminModulePage from "./admin/pages/AdminModulePage"
 
 import Terms from "./pages/footer-pages/Terms"
 import ShippingPolicy from "./pages/footer-pages/ShippingPolicy"
@@ -48,6 +52,16 @@ function ScrollToTop() {
   return null
 }
 
+import AccountLayout from "./pages/account/AccountLayout"
+import Dashboard from "./pages/account/Dashboard"
+import EditProfile from "./pages/account/EditProfile"
+import AddressBook from "./pages/account/AddressBook"
+import MyOrders from "./pages/account/MyOrders"
+import OrderDetails from "./pages/account/OrderDetails"
+import AccountTrackOrder from "./pages/account/TrackOrder"
+import RaiseTicket from "./pages/account/RaiseTicket"
+import MyTickets from "./pages/account/MyTickets"
+import PrivacySecurity from "./pages/account/PrivacySecurity"
 function StorePages() {
   return (
     <MainLayout>
@@ -91,6 +105,17 @@ function StorePages() {
         <Route path="/size-guide" element={<SizeGuide />} />
         <Route path="/grievance-redressal" element={<GrievanceRedressal />} />
 
+        <Route path="/account" element={<AccountLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="profile" element={<EditProfile />} />
+          <Route path="addresses" element={<AddressBook />} />
+          <Route path="orders" element={<MyOrders />} />
+          <Route path="orders/:id" element={<OrderDetails />} />
+          <Route path="track-order" element={<AccountTrackOrder />} />
+          <Route path="raise-ticket" element={<RaiseTicket />} />
+          <Route path="tickets" element={<MyTickets />} />
+          <Route path="privacy" element={<PrivacySecurity />} />
+        </Route>
         <Route path="*" element={<Home />} />
       </Routes>
     </MainLayout>
@@ -101,13 +126,22 @@ function App() {
   return (
     <CartProvider>
       <WishlistProvider>
+      <AccountProvider>
         <ScrollToTop />
         <Routes>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path=":section" element={<AdminModulePage />} />
+          </Route>
           <Route path="*" element={<StorePages />} />
         </Routes>
+      </AccountProvider>
       </WishlistProvider>
     </CartProvider>
   )
 }
 
 export default App
+
+
+
