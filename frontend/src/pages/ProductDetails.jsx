@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react"
+﻿import { useEffect, useState } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
 import {
   Heart, Minus, Plus, ShoppingBag, Star, Truck, Gift,
   ShieldCheck, Package, Headphones, ChevronDown, ChevronUp,
   Tag, ArrowRight
 } from "lucide-react"
-import { products } from "../data/products"
+import { useStoreData } from "../context/StoreDataContext"
 import { useCart } from "../context/CartContext"
 import { useWishlist } from "../context/WishlistContext"
 import ProductCard from "../components/product/ProductCard"
@@ -16,6 +16,7 @@ const reviewKey = id => `lakhnavi-reviews-${id}`
 export default function ProductDetails() {
   const { id } = useParams()
   const navigate = useNavigate()
+  const { products } = useStoreData()
   const product = products.find(item => item.id === Number(id))
   const { addToCart } = useCart()
   const { toggleWishlist, isWishlisted } = useWishlist()
@@ -232,7 +233,7 @@ export default function ProductDetails() {
             )}
 
             <p className="mt-2 text-center text-[9px] tracking-widest text-brand-muted">
-              PRODUCT GALLERY · {images.length} IMAGE{images.length === 1 ? "" : "S"}
+              PRODUCT GALLERY Â· {images.length} IMAGE{images.length === 1 ? "" : "S"}
             </p>
 
             {/* BENEFITS UNDER GALLERY */}
@@ -264,12 +265,12 @@ export default function ProductDetails() {
             {/* PRICE */}
             <div className="mt-6 border-y border-[#e8e0d6] py-5">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-3xl font-semibold">₹{money(finalPrice)}</span>
+                <span className="text-3xl font-semibold">â‚¹{money(finalPrice)}</span>
                 {product.oldPrice && (
                   <>
-                    <span className="text-sm text-brand-muted line-through">₹{money(product.oldPrice)}</span>
+                    <span className="text-sm text-brand-muted line-through">â‚¹{money(product.oldPrice)}</span>
                     <span className="rounded bg-[#edf5ed] px-2 py-1 text-[10px] font-semibold text-green-700">
-                      Save ₹{money(product.oldPrice - product.price)}
+                      Save â‚¹{money(product.oldPrice - product.price)}
                     </span>
                   </>
                 )}
@@ -335,7 +336,7 @@ export default function ProductDetails() {
                 <span className="min-w-8 text-center text-xs">{quantity}</span>
                 <button onClick={() => setQuantity(Math.min(10, quantity + 1))} className="p-3"><Plus size={13} /></button>
               </div>
-              <span className="text-xs text-brand-muted">Total: ₹{money(finalPrice * quantity)}</span>
+              <span className="text-xs text-brand-muted">Total: â‚¹{money(finalPrice * quantity)}</span>
             </div>
 
             {/* ACTION BUTTONS */}
@@ -415,3 +416,4 @@ export default function ProductDetails() {
     </main>
   )
 }
+

@@ -15,6 +15,7 @@ import Contact from "./pages/Contact"
 import { CartProvider } from "./context/CartContext"
 import { AccountProvider } from "./context/AccountContext"
 import { WishlistProvider } from "./context/WishlistContext"
+import { StoreDataProvider } from "./context/StoreDataContext"
 import AdminLayout from "./admin/layouts/AdminLayout"
 import AdminDashboard from "./admin/pages/AdminDashboard"
 import AdminModulePage from "./admin/pages/AdminModulePage"
@@ -124,6 +125,7 @@ function StorePages() {
 
 function App() {
   return (
+    <StoreDataProvider>
     <CartProvider>
       <WishlistProvider>
       <AccountProvider>
@@ -138,10 +140,13 @@ function App() {
       </AccountProvider>
       </WishlistProvider>
     </CartProvider>
+    </StoreDataProvider>
   )
 }
 
 export default App
+
+
 
 
 

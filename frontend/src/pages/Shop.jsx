@@ -1,11 +1,12 @@
 ﻿import { useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { SlidersHorizontal } from "lucide-react"
-import { products } from "../data/products"
+import { useStoreData } from "../context/StoreDataContext"
 import ProductCard from "../components/product/ProductCard"
 
 export default function Shop({ initialCategory = "All", initialCollection = "" }) {
   const [searchParams] = useSearchParams()
+  const { products } = useStoreData()
   const [category, setCategory] = useState(initialCategory)
   const [sort, setSort] = useState("featured")
   const [maxPrice, setMaxPrice] = useState(15000)
@@ -141,3 +142,5 @@ export default function Shop({ initialCategory = "All", initialCollection = "" }
     </div>
   )
 }
+
+
