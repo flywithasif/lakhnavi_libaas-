@@ -1,0 +1,142 @@
+﻿@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-brand-ivory: #f8f5ef;
+  --color-brand-gold: #ad9066;
+  --color-brand-dark: #29251f;
+  --color-brand-burgundy: #542e35;
+  --color-brand-muted: #81786d;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "DM Sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: #f8f5ef;
+  color: #29251f;
+  font-family: "DM Sans", sans-serif;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: #ad9066;
+  color: white;
+}
+
+/* LAKHNAVI GLOBAL BUTTON SYSTEM */
+/* Keep component-specific hover colors intact */
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button[class*="bg-"],
+a[class*="bg-"] {
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+/* Disabled controls */
+button:disabled,
+button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Keyboard accessibility */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #ad9066;
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   LAKHNAVI LIBAAS - GLOBAL BUTTON CONTRAST FIX
+   ===================================================== */
+
+/* Dark solid buttons: white text and icons */
+button[class*="bg-brand-dark"],
+a[class*="bg-brand-dark"],
+button[class*="bg-brand-burgundy"],
+a[class*="bg-brand-burgundy"],
+button[class*="bg-[#02142e]"],
+a[class*="bg-[#02142e]"] {
+  color: #ffffff !important;
+}
+
+/* Gold solid buttons: navy text and icons */
+button[class*="bg-brand-gold"],
+a[class*="bg-brand-gold"],
+button[class*="bg-[#a17c50]"],
+a[class*="bg-[#a17c50]"],
+button[class*="bg-[#ad9066]"],
+a[class*="bg-[#ad9066]"] {
+  color: #02142e !important;
+}
+
+/* Keep child labels and icons readable */
+button[class*="bg-brand-dark"] *,
+a[class*="bg-brand-dark"] *,
+button[class*="bg-brand-burgundy"] *,
+a[class*="bg-brand-burgundy"] *,
+button[class*="bg-brand-gold"] *,
+a[class*="bg-brand-gold"] * {
+  color: inherit !important;
+}
+
+/* Dark hover backgrounds always use white text */
+button[class*="hover:bg-brand-burgundy"]:hover,
+a[class*="hover:bg-brand-burgundy"]:hover,
+button[class*="hover:bg-brand-dark"]:hover,
+a[class*="hover:bg-brand-dark"]:hover {
+  color: #ffffff !important;
+}
+
+button[class*="hover:bg-brand-burgundy"]:hover *,
+a[class*="hover:bg-brand-burgundy"]:hover *,
+button[class*="hover:bg-brand-dark"]:hover *,
+a[class*="hover:bg-brand-dark"]:hover * {
+  color: inherit !important;
+}
+
+/* Smooth and accessible interaction */
+button,
+a[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #ad9066;
+  outline-offset: 3px;
+}
+

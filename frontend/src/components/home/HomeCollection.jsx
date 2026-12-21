@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react"
 import ProductCard from "../product/ProductCard"
@@ -16,9 +16,7 @@ export default function HomeCollection({
   const slides = (banners.length ? banners : banner ? [banner] : []).slice(0, 4)
   const [active, setActive] = useState(0)
 
-  useEffect(() => {
-    setActive(0)
-  }, [slides.length])
+
 
   useEffect(() => {
     if (slides.length <= 1) return

@@ -1,5 +1,5 @@
-﻿import { Link } from "react-router-dom";
-import { ArrowUpRight, ArrowRight, MoveUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight, ArrowRight } from "lucide-react";
 
 export default function About() {
   return (

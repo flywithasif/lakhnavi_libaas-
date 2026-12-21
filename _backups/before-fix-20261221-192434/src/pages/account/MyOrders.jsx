@@ -1,0 +1,2 @@
+﻿import {Link} from "react-router-dom"
+export default function MyOrders(){return <section className="bg-white border rounded-2xl p-8 text-center"><h2 className="font-serif text-2xl">Order History</h2><p className="text-sm text-gray-500 mt-3">Your placed orders will appear here when the customer orders API is connected.</p><Link to="/shop" className="inline-block mt-5 bg-[#071A32] text-white rounded-full px-6 py-3 text-xs">Explore Collection</Link></section>}

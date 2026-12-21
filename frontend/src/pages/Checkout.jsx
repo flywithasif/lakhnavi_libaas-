@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import {
   ArrowLeft, MapPin, LocateFixed, Search, CheckCircle2,
-  ShieldCheck, Truck, CreditCard, Lock, LoaderCircle, X
+  ShieldCheck, Truck, CreditCard, Lock, LoaderCircle
 } from "lucide-react"
 import { useCart } from "../context/CartContext"
 
