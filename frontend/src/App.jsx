@@ -18,7 +18,8 @@ import { WishlistProvider } from "./context/WishlistContext"
 import { StoreDataProvider } from "./context/StoreDataContext"
 import AdminLayout from "./admin/layouts/AdminLayout"
 import AdminDashboard from "./admin/pages/AdminDashboard"
-import AdminModulePage from "./admin/pages/AdminModulePage"`r`nimport AdminLogin from "./admin/pages/AdminLogin"
+import AdminModulePage from "./admin/pages/AdminModulePage"
+import AdminLogin from "./admin/pages/AdminLogin"
 
 import Terms from "./pages/footer-pages/Terms"
 import ShippingPolicy from "./pages/footer-pages/ShippingPolicy"
@@ -146,6 +147,7 @@ function App() {
 }
 
 export default App
+
 
 
 
