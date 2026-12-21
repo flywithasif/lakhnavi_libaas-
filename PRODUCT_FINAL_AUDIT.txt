@@ -1,0 +1,1399 @@
+﻿
+========== backend\src\server.js ==========
+require("dotenv").config();
+
+const express = require("express");
+const cors = require("cors");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
+const connectDB = require("./config/db");
+
+const app = express();
+
+app.use(helmet());
+app.use(cors({
+  origin: process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(",") : "http://localhost:5173",
+  credentials: true
+}));
+app.use(express.json({
+  limit: "1mb",
+  verify: (req, res, buf) => { req.rawBody = buf; }
+}));
+
+app.use("/api", rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: "draft-7",
+  legacyHeaders: false
+}));
+
+app.use("/api/health", require("./routes/healthRoutes"));
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/products", require("./routes/productRoutes"));
+app.use("/api/orders", require("./routes/orderRoutes"));
+app.use("/api/uploads", require("./routes/uploadRoutes"));
+app.use("/api/admin", require("./routes/adminDashboardRoutes"));
+
+app.use((req, res) => res.status(404).json({ message: "API route not found" }));
+
+app.use((err, req, res, next) => {
+  console.error(err);
+
+  if (err.code === 11000) {
+    return res.status(409).json({ message: "Duplicate record", fields: err.keyValue });
+  }
+  if (err.name === "ValidationError") {
+    return res.status(400).json({ message: err.message });
+  }
+  if (err.name === "CastError") {
+    return res.status(400).json({ message: "Invalid ID format" });
+  }
+
+  res.status(err.status || 500).json({
+    message: process.env.NODE_ENV === "production" ? "Server error" : err.message
+  });
+});
+
+const PORT = process.env.PORT || 5000;
+
+connectDB()
+  .catch(err => console.error("MongoDB connection failed:", err.message))
+  .finally(() => {
+    app.listen(PORT, () => console.log(`Lakhnavi Libaas API running on port ${PORT}`));
+  });
+
+
+========== backend\src\models\Product.js ==========
+const mongoose = require("mongoose");
+
+const productSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  slug: { type: String, required: true, unique: true, lowercase: true },
+  description: { type: String, default: "" },
+  category: { type: String, required: true },
+  price: { type: Number, required: true, min: 0 },
+  oldPrice: { type: Number, default: 0 },
+  sku: { type: String, trim: true },
+  stock: { type: Number, default: 0, min: 0 },
+  sizes: [String],
+  colors: [String],
+  image: { type: String, default: "" },
+  images: [String],
+  tag: { type: String, default: "" },
+  isActive: { type: Boolean, default: true },
+  featured: { type: Boolean, default: false }
+}, { timestamps: true });
+
+productSchema.index({ name: "text", description: "text", category: "text" });
+
+module.exports = mongoose.model("Product", productSchema);
+
+========== backend\src\routes\productRoutes.js ==========
+const router = require("express").Router();
+const Product = require("../models/Product");
+const { protect, adminOnly } = require("../middleware/auth");
+
+router.get("/", async (req, res, next) => {
+  try {
+    const { search, category, page = 1, limit = 20 } = req.query;
+    const filter = { isActive: true };
+    if (category) filter.category = category;
+    if (search) filter.$text = { $search: search };
+
+    const products = await Product.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(Math.min(Number(limit) || 20, 100))
+      .skip((Math.max(Number(page) || 1, 1) - 1) * Math.min(Number(limit) || 20, 100));
+
+    res.json({ products });
+  } catch (e) { next(e); }
+});
+
+router.get("/:id", async (req, res, next) => {
+  try {
+    const product = await Product.findOne({ _id: req.params.id, isActive: true });
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    res.json({ product });
+  } catch (e) { next(e); }
+});
+
+router.post("/", protect, adminOnly, async (req, res, next) => {
+  try {
+    const product = await Product.create(req.body);
+    res.status(201).json({ product });
+  } catch (e) { next(e); }
+});
+
+router.patch("/:id", protect, adminOnly, async (req, res, next) => {
+  try {
+    const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+      new: true, runValidators: true
+    });
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    res.json({ product });
+  } catch (e) { next(e); }
+});
+
+router.delete("/:id", protect, adminOnly, async (req, res, next) => {
+  try {
+    const product = await Product.findByIdAndUpdate(req.params.id, { isActive: false }, { new: true });
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    res.json({ message: "Product archived" });
+  } catch (e) { next(e); }
+});
+
+module.exports = router;
+
+========== backend\src\routes\uploadRoutes.js ==========
+const router = require("express").Router();
+const { protect, adminOnly } = require("../middleware/auth");
+const { createUploadUrl } = require("../services/r2Service");
+
+router.post("/presign", protect, adminOnly, async (req, res, next) => {
+  try {
+    const result = await createUploadUrl({ contentType: req.body.contentType });
+    res.json(result);
+  } catch (e) { next(e); }
+});
+
+module.exports = router;
+
+========== backend\src\services\r2Service.js ==========
+const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
+const crypto = require("crypto");
+
+function getR2Client() {
+  const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env;
+  if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) {
+    throw new Error("Cloudflare R2 is not configured");
+  }
+
+  return new S3Client({
+    region: "auto",
+    endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    credentials: {
+      accessKeyId: R2_ACCESS_KEY_ID,
+      secretAccessKey: R2_SECRET_ACCESS_KEY
+    }
+  });
+}
+
+async function createUploadUrl({ contentType }) {
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+  if (!allowed.includes(contentType)) throw new Error("Unsupported image type");
+
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) throw new Error("R2 bucket is not configured");
+
+  const key = `products/${Date.now()}-${crypto.randomBytes(8).toString("hex")}`;
+  const command = new PutObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ContentType: contentType
+  });
+
+  const uploadUrl = await getSignedUrl(getR2Client(), command, { expiresIn: 300 });
+  const base = (process.env.R2_PUBLIC_URL || "").replace(/\/$/, "");
+
+  return {
+    uploadUrl,
+    key,
+    publicUrl: base ? `${base}/${key}` : null,
+    expiresIn: 300
+  };
+}
+
+module.exports = { createUploadUrl };
+
+========== backend\src\middleware\auth.js ==========
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+
+async function protect(req, res, next) {
+  try {
+    const header = req.headers.authorization || "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : null;
+
+    if (!token) return res.status(401).json({ message: "Login required" });
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id);
+
+    if (!user || !user.isActive) {
+      return res.status(401).json({ message: "Account unavailable" });
+    }
+
+    req.user = user;
+    next();
+  } catch {
+    return res.status(401).json({ message: "Invalid or expired token" });
+  }
+}
+
+function adminOnly(req, res, next) {
+  if (req.user?.role !== "admin") {
+    return res.status(403).json({ message: "Admin access required" });
+  }
+  next();
+}
+
+module.exports = { protect, adminOnly };
+
+========== frontend\src\context\StoreDataContext.jsx ==========
+import { createContext, useContext, useMemo, useState } from "react"
+import { products as initialProducts } from "../data/products"
+
+const StoreDataContext = createContext(null)
+const PRODUCTS_KEY = "ll_store_products"
+const ORDERS_KEY = "lakhnavi-orders"
+
+function read(key, fallback) {
+  try {
+    const value = localStorage.getItem(key)
+    return value ? JSON.parse(value) : fallback
+  } catch {
+    return fallback
+  }
+}
+
+function persist(key, value) {
+  localStorage.setItem(key, JSON.stringify(value))
+}
+
+export function StoreDataProvider({ children }) {
+  const [products, setProducts] = useState(() => {
+    const saved = read(PRODUCTS_KEY, null)
+    return Array.isArray(saved) ? saved : initialProducts
+  })
+
+  const [orders, setOrders] = useState(() => {
+    const saved = read(ORDERS_KEY, [])
+    return Array.isArray(saved) ? saved : []
+  })
+
+  function saveProducts(next) {
+    setProducts(next)
+    persist(PRODUCTS_KEY, next)
+  }
+
+  function addProduct(product) {
+    const next = {
+      ...product,
+      id: Math.max(0, ...products.map(item => Number(item.id) || 0)) + 1,
+      createdAt: new Date().toISOString()
+    }
+    saveProducts([...products, next])
+    return next
+  }
+
+  function updateProduct(id, changes) {
+    saveProducts(products.map(item =>
+      Number(item.id) === Number(id) ? { ...item, ...changes } : item
+    ))
+  }
+
+  function deleteProduct(id) {
+    saveProducts(products.filter(item => Number(item.id) !== Number(id)))
+  }
+
+  function saveOrder(order) {
+    const next = [order, ...orders.filter(item => item.id !== order.id)]
+    setOrders(next)
+    persist(ORDERS_KEY, next)
+  }
+
+  function updateOrderStatus(id, status) {
+    const next = orders.map(order =>
+      order.id === id
+        ? { ...order, status, updatedAt: new Date().toISOString() }
+        : order
+    )
+    setOrders(next)
+    persist(ORDERS_KEY, next)
+  }
+
+  const value = useMemo(() => ({
+    products,
+    orders,
+    addProduct,
+    updateProduct,
+    deleteProduct,
+    saveOrder,
+    updateOrderStatus
+  }), [products, orders])
+
+  return (
+    <StoreDataContext.Provider value={value}>
+      {children}
+    </StoreDataContext.Provider>
+  )
+}
+
+export function useStoreData() {
+  const context = useContext(StoreDataContext)
+  if (!context) throw new Error("useStoreData must be used inside StoreDataProvider")
+  return context
+}
+
+========== frontend\src\admin\pages\AdminModulePage.jsx ==========
+import { useMemo, useState } from "react"
+import { useParams } from "react-router-dom"
+import { Search, Plus, Pencil, Trash2, X, Save } from "lucide-react"
+import { moduleConfig } from "../data/modules"
+import { useStoreData } from "../../context/StoreDataContext"
+
+const emptyProduct = {
+  name: "",
+  category: "Chikankari",
+  price: "",
+  oldPrice: "",
+  image: "",
+  tag: "New Arrival",
+  stock: "0",
+  status: "Active"
+}
+
+const money = value => "₹" + Number(value || 0).toLocaleString("en-IN")
+
+export default function AdminModulePage() {
+  const { section } = useParams()
+  const config = moduleConfig[section]
+  const { products, addProduct, updateProduct, deleteProduct, orders, updateOrderStatus } = useStoreData()
+  const [search, setSearch] = useState("")
+  const [modal, setModal] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  const [form, setForm] = useState(emptyProduct)
+
+  const filteredProducts = useMemo(() =>
+    products.filter(p =>
+      [p.name, p.category, p.tag].join(" ").toLowerCase().includes(search.toLowerCase())
+    ), [products, search])
+
+  if (!config) {
+    return <div className="rounded-xl border bg-white p-10 text-center">Page not found</div>
+  }
+
+  function openAdd() {
+    setEditingId(null)
+    setForm(emptyProduct)
+    setModal(true)
+  }
+
+  function openEdit(product) {
+    setEditingId(product.id)
+    setForm({
+      ...emptyProduct,
+      ...product,
+      price: String(product.price ?? ""),
+      oldPrice: String(product.oldPrice ?? ""),
+      stock: String(product.stock ?? "0")
+    })
+    setModal(true)
+  }
+
+  function submitProduct(event) {
+    event.preventDefault()
+    if (!form.name.trim() || !form.price || Number(form.price) <= 0) {
+      window.alert("Product name aur valid price required hai.")
+      return
+    }
+
+    const payload = {
+      ...form,
+      name: form.name.trim(),
+      price: Number(form.price),
+      oldPrice: form.oldPrice ? Number(form.oldPrice) : null,
+      stock: Math.max(0, Number(form.stock) || 0)
+    }
+
+    if (editingId !== null) updateProduct(editingId, payload)
+    else addProduct(payload)
+
+    setModal(false)
+    setForm(emptyProduct)
+  }
+
+  if (section === "products") {
+    return (
+      <div className="space-y-7">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-[#A17D50]">STORE MANAGEMENT</p>
+            <h1 className="font-serif text-3xl text-[#071A32]">Products</h1>
+            <p className="mt-2 text-sm text-[#8A877F]">Manage products shown on your customer website.</p>
+          </div>
+          <button onClick={openAdd} className="flex items-center gap-2 rounded-lg bg-[#071A32] px-4 py-3 text-xs font-semibold text-white">
+            <Plus size={15}/> Add Product
+          </button>
+        </div>
+
+        <div className="rounded-xl border border-[#ECE7DE] bg-white p-4">
+          <div className="mb-5 flex items-center gap-3">
+            <Search size={17} className="text-[#8A877F]"/>
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..." className="w-full bg-transparent py-2 text-sm outline-none"/>
+            <span className="whitespace-nowrap text-xs text-[#8A877F]">{filteredProducts.length} products</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-xs">
+              <thead className="bg-[#FAF9F6] text-[10px] tracking-wider text-[#89847B]">
+                <tr>{["PRODUCT","CATEGORY","PRICE","STOCK","STATUS","ACTIONS"].map(x => <th key={x} className="px-4 py-3">{x}</th>)}</tr>
+              </thead>
+              <tbody>
+                {filteredProducts.map(product => (
+                  <tr key={product.id} className="border-t border-[#F1EEE8]">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {product.image && <img src={product.image} alt="" className="h-12 w-10 rounded object-cover"/>}
+                        <span className="font-medium text-[#071A32]">{product.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">{product.category}</td>
+                    <td className="px-4 py-3 font-semibold">{money(product.price)}</td>
+                    <td className="px-4 py-3">{product.stock ?? "—"}</td>
+                    <td className="px-4 py-3">{product.status || "Active"}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-3">
+                        <button title="Edit" onClick={() => openEdit(product)}><Pencil size={15}/></button>
+                        <button title="Delete" onClick={() => {
+                          if (window.confirm(`Delete ${product.name}?`)) deleteProduct(product.id)
+                        }} className="text-red-600"><Trash2 size={15}/></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {!filteredProducts.length && <tr><td colSpan="6" className="p-8 text-center text-[#89847B]">No products found.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {modal && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+            <form onSubmit={submitProduct} className="max-h-[90vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-xl bg-white p-6 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-2xl text-[#071A32]">{editingId !== null ? "Edit Product" : "Add Product"}</h2>
+                <button type="button" onClick={() => setModal(false)}><X size={20}/></button>
+              </div>
+              <label className="block text-xs">Product name<input required value={form.name} onChange={e => setForm({...form,name:e.target.value})} className="mt-1 w-full rounded border p-3"/></label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs">Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="mt-1 w-full rounded border bg-white p-3">{["Chikankari","Sarees","Anarkali","Festive","Accessories"].map(x=><option key={x}>{x}</option>)}</select></label>
+                <label className="text-xs">Tag<select value={form.tag} onChange={e => setForm({...form,tag:e.target.value})} className="mt-1 w-full rounded border bg-white p-3">{["New Arrival","Bestseller","Last Pieces","Regular"].map(x=><option key={x}>{x}</option>)}</select></label>
+                <label className="text-xs">Price (₹)<input required type="number" min="1" value={form.price} onChange={e => setForm({...form,price:e.target.value})} className="mt-1 w-full rounded border p-3"/></label>
+                <label className="text-xs">Old price (₹)<input type="number" min="0" value={form.oldPrice} onChange={e => setForm({...form,oldPrice:e.target.value})} className="mt-1 w-full rounded border p-3"/></label>
+                <label className="text-xs">Stock<input type="number" min="0" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="mt-1 w-full rounded border p-3"/></label>
+                <label className="text-xs">Status<select value={form.status} onChange={e => setForm({...form,status:e.target.value})} className="mt-1 w-full rounded border bg-white p-3"><option>Active</option><option>Draft</option><option>Archived</option></select></label>
+              </div>
+              <label className="block text-xs">Product image URL<input value={form.image} onChange={e => setForm({...form,image:e.target.value})} placeholder="https://..." className="mt-1 w-full rounded border p-3"/></label>
+              <div className="flex justify-end gap-3 pt-2">
+                <button type="button" onClick={() => setModal(false)} className="border px-5 py-3 text-xs">Cancel</button>
+                <button type="submit" className="flex items-center gap-2 bg-[#071A32] px-5 py-3 text-xs text-white"><Save size={15}/> Save Product</button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  if (section === "orders") {
+    return (
+      <div className="space-y-6">
+        <div><h1 className="font-serif text-3xl text-[#071A32]">Orders</h1><p className="mt-2 text-sm text-[#8A877F]">Customer orders saved in this browser.</p></div>
+        <div className="overflow-x-auto rounded-xl border bg-white p-4">
+          <table className="w-full min-w-[700px] text-left text-xs">
+            <thead><tr>{["ORDER","CUSTOMER","DATE","TOTAL","STATUS","UPDATE"].map(x=><th key={x} className="p-3">{x}</th>)}</tr></thead>
+            <tbody>{orders.map(order=><tr key={order.id} className="border-t">
+              <td className="p-3 font-semibold">{order.id}</td>
+              <td className="p-3">{order.customer?.name || "Customer"}</td>
+              <td className="p-3">{new Date(order.createdAt).toLocaleDateString("en-IN")}</td>
+              <td className="p-3">{money(order.total)}</td>
+              <td className="p-3">{order.status}</td>
+              <td className="p-3"><select value={order.status || "Pending"} onChange={e=>updateOrderStatus(order.id,e.target.value)} className="rounded border bg-white p-2"><option>Pending</option><option>Processing</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></td>
+            </tr>)}
+            {!orders.length && <tr><td colSpan="6" className="p-8 text-center text-gray-500">Abhi koi customer order nahi hai.</td></tr>}</tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-7">
+      <div>
+        <p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-[#A17D50]">STORE MANAGEMENT</p>
+        <h1 className="font-serif text-3xl text-[#071A32]">{config.title}</h1>
+        <p className="mt-2 text-sm text-[#8A877F]">{config.description}</p>
+      </div>
+      <div className="rounded-xl border border-[#ECE7DE] bg-white p-6 text-sm text-[#77736B]">
+        This section will be connected in the next frontend implementation phase.
+      </div>
+    </div>
+  )
+}
+
+========== frontend\src\admin\pages\Products.jsx ==========
+export { default } from "./AdminModulePage"
+
+========== frontend\src\lib\api.js ==========
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
+
+export function getToken() {
+  return localStorage.getItem("ll_auth_token") || "";
+}
+
+export function setToken(token) {
+  if (token) localStorage.setItem("ll_auth_token", token);
+  else localStorage.removeItem("ll_auth_token");
+}
+
+export async function apiRequest(path, options = {}) {
+  const token = getToken();
+  const headers = {
+    ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...options.headers
+  };
+
+  const response = await fetch(`${API_BASE_URL}/api${path}`, {
+    ...options,
+    headers
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    if (response.status === 401) setToken("");
+    throw new Error(data.message || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+export const api = {
+  health: () => apiRequest("/health"),
+  login: (credentials) =>
+    apiRequest("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(credentials)
+    }),
+  adminLogin: (credentials) =>
+    apiRequest("/auth/admin/login", {
+      method: "POST",
+      body: JSON.stringify(credentials)
+    }),
+  register: (details) =>
+    apiRequest("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(details)
+    }),
+  me: () => apiRequest("/auth/me"),
+  products: (params = "") => apiRequest(`/products${params}`),
+  product: (id) => apiRequest(`/products/${id}`),
+  dashboard: () => apiRequest("/admin/dashboard"),
+  analytics: (range = "30d") => apiRequest(`/admin/analytics?range=${encodeURIComponent(range)}`),
+  reports: (params = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+    });
+    return apiRequest(`/admin/reports?${query.toString()}`);
+  }
+};
+
+
+
+========== frontend\src\pages\Shop.jsx ==========
+import { useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "react-router-dom"
+import { SlidersHorizontal } from "lucide-react"
+import { useStoreData } from "../context/StoreDataContext"
+import ProductCard from "../components/product/ProductCard"
+
+export default function Shop({ initialCategory = "All", initialCollection = "" }) {
+  const [searchParams] = useSearchParams()
+  const { products } = useStoreData()
+  const [category, setCategory] = useState(initialCategory)
+  const [sort, setSort] = useState("featured")
+  const [maxPrice, setMaxPrice] = useState(15000)
+
+  const collection = initialCollection || searchParams.get("collection") || ""
+
+  useEffect(() => {
+    setCategory(initialCategory)
+  }, [initialCategory])
+
+  const collectionTitle = {
+    "new-arrivals": "New Arrivals",
+    "best-sellers": "Best Sellers",
+    "last-pieces": "Last Pieces"
+  }[collection] || "The Lakhnavi Collection"
+
+  const filtered = useMemo(() => {
+    const result = products.filter(product => {
+      const matchesCategory =
+        category === "All" || product.category === category
+
+      const matchesPrice = product.price <= maxPrice
+
+      const tag = (product.tag || "").toLowerCase()
+      const matchesCollection =
+        !collection ||
+        (collection === "new-arrivals" && tag === "new arrival") ||
+        (collection === "best-sellers" && tag === "bestseller") ||
+        (collection === "last-pieces" && tag === "last pieces")
+
+      return matchesCategory && matchesPrice && matchesCollection
+    })
+
+    if (sort === "low") result.sort((a, b) => a.price - b.price)
+    if (sort === "high") result.sort((a, b) => b.price - a.price)
+    if (sort === "name") result.sort((a, b) => a.name.localeCompare(b.name))
+
+    return result
+  }, [category, sort, maxPrice, collection])
+
+  return (
+    <div className="min-h-screen bg-brand-ivory">
+      <section className="border-b border-[#e8e0d6] bg-[#02142E] px-5 py-16 text-center text-white md:py-24">
+        <p className="text-[10px] tracking-[0.3em] text-[#D9BD91]">
+          THE ART OF LUCKNOWI ELEGANCE
+        </p>
+        <h1 className="mt-4 font-display text-5xl md:text-7xl">
+          {collectionTitle}
+        </h1>
+        <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-white/70">
+          Discover thoughtfully selected pieces celebrating timeless Indian craftsmanship.
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-[1500px] px-5 py-12 md:px-10 md:py-16">
+        <div className="mb-10 flex flex-col justify-between gap-6 border-b border-[#e8e0d6] pb-6 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-3">
+            {["All", "Chikankari", "Sarees", "Anarkali"].map(item => (
+              <button
+                key={item}
+                onClick={() => setCategory(item)}
+                className={`px-4 py-2 text-[10px] uppercase tracking-[0.15em] transition ${
+                  category === item
+                    ? "bg-brand-dark text-white"
+                    : "border border-[#ded5c9] text-brand-dark hover:border-brand-gold"
+                }`}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-brand-muted">
+              <SlidersHorizontal size={15} />
+              Maximum ₹{maxPrice.toLocaleString("en-IN")}
+            </label>
+            <input
+              aria-label="Maximum price"
+              type="range"
+              min="3000"
+              max="15000"
+              step="500"
+              value={maxPrice}
+              onChange={event => setMaxPrice(Number(event.target.value))}
+              className="w-28 accent-[#ad9066]"
+            />
+            <select
+              value={sort}
+              onChange={event => setSort(event.target.value)}
+              className="border border-[#ded5c9] bg-transparent px-3 py-2 text-xs outline-none"
+            >
+              <option value="featured">Featured</option>
+              <option value="low">Price: Low to High</option>
+              <option value="high">Price: High to Low</option>
+              <option value="name">Name</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="mb-8 flex items-center justify-between">
+          <p className="text-xs text-brand-muted">{filtered.length} pieces</p>
+          <p className="text-[9px] tracking-[0.2em] text-brand-gold">
+            SELECTED WITH CARE
+          </p>
+        </div>
+
+        {filtered.length ? (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-7 lg:grid-cols-4">
+            {filtered.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="py-24 text-center">
+            <h2 className="font-display text-4xl">No pieces found</h2>
+            <p className="mt-3 text-sm text-brand-muted">
+              No products currently match this collection and your selected filters.
+            </p>
+            <button
+              onClick={() => {
+                setCategory("All")
+                setMaxPrice(15000)
+                setSort("featured")
+              }}
+              className="mt-5 border-b border-brand-gold pb-2 text-xs"
+            >
+              CLEAR FILTERS
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
+
+
+========== frontend\src\pages\ProductDetails.jsx ==========
+import { useEffect, useState } from "react"
+import { useParams, Link, useNavigate } from "react-router-dom"
+import {
+  Heart, Minus, Plus, ShoppingBag, Star, Truck, Gift,
+  ShieldCheck, Package, Headphones, ChevronDown, ChevronUp,
+  Tag, ArrowRight
+} from "lucide-react"
+import { useStoreData } from "../context/StoreDataContext"
+import { useCart } from "../context/CartContext"
+import { useWishlist } from "../context/WishlistContext"
+import ProductCard from "../components/product/ProductCard"
+
+const money = value => Number(value || 0).toLocaleString("en-IN")
+const reviewKey = id => `lakhnavi-reviews-${id}`
+
+export default function ProductDetails() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { products } = useStoreData()
+  const product = products.find(item => item.id === Number(id))
+  const { addToCart } = useCart()
+  const { toggleWishlist, isWishlisted } = useWishlist()
+
+  const [selectedImage, setSelectedImage] = useState(0)
+  const [quantity, setQuantity] = useState(1)
+  const [size, setSize] = useState("M")
+  const [reviews, setReviews] = useState([])
+  const [coupon, setCoupon] = useState("")
+  const [appliedCoupon, setAppliedCoupon] = useState(false)
+  const [couponMessage, setCouponMessage] = useState("")
+  const [openInfo, setOpenInfo] = useState("Product Information")
+  const [reviewName, setReviewName] = useState("")
+  const [reviewText, setReviewText] = useState("")
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewMessage, setReviewMessage] = useState("")
+
+  const images = product
+    ? [...new Set([product.image, ...(product.images || [])].filter(Boolean))].slice(0, 10)
+    : []
+
+  useEffect(() => {
+    if (!product) return
+    setSelectedImage(0)
+    setQuantity(1)
+    setSize("M")
+    setCoupon("")
+    setAppliedCoupon(false)
+    setCouponMessage("")
+    try {
+      setReviews(JSON.parse(localStorage.getItem(reviewKey(product.id)) || "[]"))
+    } catch {
+      setReviews([])
+    }
+  }, [id])
+
+  if (!product) {
+    return (
+      <div className="px-5 py-32 text-center">
+        <h1 className="font-display text-4xl">Product not found</h1>
+        <Link to="/shop" className="mt-6 inline-block underline">Back to collection</Link>
+      </div>
+    )
+  }
+
+  const discount = product.oldPrice
+    ? Math.round((1 - product.price / product.oldPrice) * 100)
+    : 0
+
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, item) => sum + Number(item.rating || 0), 0) / reviews.length
+    : 0
+
+  const finalPrice = appliedCoupon
+    ? Math.round(product.price * 0.9)
+    : product.price
+
+  const relatedProducts = products
+    .filter(item => item.id !== product.id && item.category === product.category)
+    .slice(0, 4)
+
+  const suggestedProducts = relatedProducts.length
+    ? relatedProducts
+    : products.filter(item => item.id !== product.id).slice(0, 4)
+
+  function handleAdd() {
+    for (let i = 0; i < quantity; i++) {
+      addToCart({ ...product, price: finalPrice }, size)
+    }
+  }
+
+  function handleBuyNow() {
+    handleAdd()
+    navigate("/cart")
+  }
+
+  function applyCoupon() {
+    if (coupon.trim().toUpperCase() === "LIBAAS10") {
+      setAppliedCoupon(true)
+      setCouponMessage("10% discount applied successfully.")
+    } else {
+      setAppliedCoupon(false)
+      setCouponMessage("Invalid coupon code.")
+    }
+  }
+
+  function submitReview(event) {
+    event.preventDefault()
+    if (!reviewName.trim() || !reviewText.trim()) {
+      setReviewMessage("Please enter your name and review.")
+      return
+    }
+
+    const updated = [{
+      id: Date.now(),
+      name: reviewName.trim(),
+      text: reviewText.trim(),
+      rating: reviewRating,
+      date: new Date().toLocaleDateString("en-IN")
+    }, ...reviews]
+
+    try {
+      localStorage.setItem(reviewKey(product.id), JSON.stringify(updated))
+      setReviews(updated)
+      setReviewName("")
+      setReviewText("")
+      setReviewRating(5)
+      setReviewMessage("Thank you! Your review has been added.")
+    } catch {
+      setReviewMessage("Unable to save your review.")
+    }
+  }
+
+  const infoSections = [
+    {
+      title: "Product Information",
+      content: (
+        <>
+          <p className="leading-8 text-brand-muted">
+            {product.description || `Discover ${product.name}, an expression of Indian elegance inspired by traditional Lucknowi craftsmanship and designed for timeless occasion wear.`}
+          </p>
+          <div className="mt-5 space-y-3 text-sm">
+            <p><strong>Category:</strong> {product.category}</p>
+            <p><strong>SKU:</strong> {product.sku || `LL-${String(product.id).padStart(4, "0")}`}</p>
+            <p><strong>Available Sizes:</strong> S, M, L, XL, XXL</p>
+            <p><strong>Craft:</strong> Lucknowi-inspired ethnic wear</p>
+            <p><strong>Care:</strong> Follow the garment care label. Handle delicate embroidery gently.</p>
+          </div>
+        </>
+      )
+    },
+    {
+      title: "Shipping Information",
+      content: (
+        <div className="space-y-3 leading-7 text-brand-muted">
+          <p>Pan India delivery available.</p>
+          <p>Shipping charges and estimated delivery details are shown at checkout.</p>
+          <p>Cash on Delivery availability depends on your delivery PIN code.</p>
+        </div>
+      )
+    },
+    {
+      title: "Returns & Customer Support",
+      content: (
+        <div className="space-y-3 leading-7 text-brand-muted">
+          <p>Please review our return and exchange policy before placing your order.</p>
+          <p>For order assistance, contact support@lakhnavilibaas.com.</p>
+          <Link to="/return-policy" className="inline-block text-brand-burgundy underline">View Return Policy</Link>
+        </div>
+      )
+    }
+  ]
+
+  return (
+    <main className="bg-brand-ivory px-4 py-8 md:px-8 md:py-12">
+      <div className="mx-auto max-w-[1450px]">
+        <div className="mb-7 text-[10px] tracking-[0.15em] text-brand-muted">
+          <Link to="/">HOME</Link> / <Link to="/shop">SHOP</Link> / {product.name.toUpperCase()}
+        </div>
+
+        <div className="grid items-start gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14">
+
+          {/* LEFT: PRODUCT GALLERY */}
+          <div className="min-w-0 lg:sticky lg:top-8 lg:self-start">
+            <div className="relative overflow-hidden bg-[#eee9e1]">
+              {images.length > 0 ? (
+                <img
+                  key={images[selectedImage]}
+                  src={images[selectedImage]}
+                  alt={`${product.name} - image ${selectedImage + 1}`}
+                  className="aspect-[4/5] w-full object-cover"
+                />
+              ) : (
+                <div className="flex aspect-[4/5] items-center justify-center text-sm text-brand-muted">
+                  Product image coming soon
+                </div>
+              )}
+
+              {discount > 0 && (
+                <span className="absolute left-4 top-4 bg-brand-burgundy px-3 py-2 text-xs text-white">
+                  {discount}% OFF
+                </span>
+              )}
+
+              <button
+                onClick={() => toggleWishlist(product)}
+                aria-label="Add to wishlist"
+                className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white"
+              >
+                <Heart size={19} className={isWishlisted(product.id) ? "fill-brand-burgundy text-brand-burgundy" : ""} />
+              </button>
+            </div>
+
+            {/* CLICKABLE THUMBNAILS */}
+            {images.length > 0 && (
+              <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
+                {images.map((image, index) => (
+                  <button
+                    key={`${image}-${index}`}
+                    onClick={() => setSelectedImage(index)}
+                    aria-label={`View product image ${index + 1}`}
+                    className={`w-24 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1 sm:w-28 ${
+                      selectedImage === index ? "border-brand-burgundy" : "border-transparent"
+                    }`}
+                  >
+                    <img
+                      src={image}
+                      alt={`${product.name} thumbnail ${index + 1}`}
+                      className="aspect-square w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <p className="mt-2 text-center text-[9px] tracking-widest text-brand-muted">
+              PRODUCT GALLERY Â· {images.length} IMAGE{images.length === 1 ? "" : "S"}
+            </p>
+
+            {/* BENEFITS UNDER GALLERY */}
+            <div className="mt-8 grid grid-cols-3 rounded-2xl border border-[#e8e0d6] bg-white/60 py-5">
+              <div className="flex flex-col items-center gap-2 border-r border-[#e8e0d6] px-2 text-center">
+                <ShieldCheck className="text-brand-gold" size={23} />
+                <span className="text-[10px] font-semibold sm:text-xs">Secure Shopping</span>
+              </div>
+              <div className="flex flex-col items-center gap-2 border-r border-[#e8e0d6] px-2 text-center">
+                <Gift className="text-brand-gold" size={23} />
+                <span className="text-[10px] font-semibold sm:text-xs">Thoughtful Gifting</span>
+              </div>
+              <div className="flex flex-col items-center gap-2 px-2 text-center">
+                <Package className="text-brand-gold" size={23} />
+                <span className="text-[10px] font-semibold sm:text-xs">Pan India Service</span>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: PRODUCT DETAILS */}
+          <div className="min-w-0">
+            <p className="inline-block rounded-full bg-[#f2e8dc] px-4 py-2 text-[9px] tracking-[0.18em] text-brand-gold">
+              {product.category.toUpperCase()}
+            </p>
+
+            <h1 className="mt-5 font-display text-3xl leading-tight md:text-4xl">
+              {product.name}
+            </h1>
+            {/* PRICE */}
+            <div className="mt-6 border-y border-[#e8e0d6] py-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-3xl font-semibold">â‚¹{money(finalPrice)}</span>
+                {product.oldPrice && (
+                  <>
+                    <span className="text-sm text-brand-muted line-through">â‚¹{money(product.oldPrice)}</span>
+                    <span className="rounded bg-[#edf5ed] px-2 py-1 text-[10px] font-semibold text-green-700">
+                      Save â‚¹{money(product.oldPrice - product.price)}
+                    </span>
+                  </>
+                )}
+              </div>
+              <p className="mt-2 text-[10px] text-brand-muted">Inclusive of applicable taxes</p>
+<p className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+  {reviews.length > 0 ? (
+    <>
+      <span className="flex items-center gap-1 font-semibold text-brand-gold">
+        <Star size={15} fill="currentColor" /> {averageRating.toFixed(1)}
+      </span>
+      <span className="text-brand-muted">({reviews.length} reviews)</span>
+    </>
+  ) : (
+    <span className="text-brand-muted">No customer reviews yet</span>
+  )}
+</p>
+            </div>
+
+            {/* SERVICE HIGHLIGHTS */}
+            <div className="grid grid-cols-2 gap-4 py-6">
+              <div className="flex gap-3">
+                <span className="rounded-lg bg-white p-2 text-brand-gold"><Truck size={19} /></span>
+                <div><p className="text-xs font-semibold">Pan India Delivery</p><p className="mt-1 text-[10px] text-brand-muted">Delivery options at checkout</p></div>
+              </div>
+              <div className="flex gap-3">
+                <span className="rounded-lg bg-white p-2 text-brand-gold"><Gift size={19} /></span>
+                <div><p className="text-xs font-semibold">Made for Gifting</p><p className="mt-1 text-[10px] text-brand-muted">Thoughtful finds for every occasion</p></div>
+              </div>
+              <div className="flex gap-3">
+                <span className="rounded-lg bg-white p-2 text-brand-gold"><ShieldCheck size={19} /></span>
+                <div><p className="text-xs font-semibold">Secure Shopping</p><p className="mt-1 text-[10px] text-brand-muted">Safe shopping experience</p></div>
+              </div>
+              <div className="flex gap-3">
+                <span className="rounded-lg bg-white p-2 text-brand-gold"><Headphones size={19} /></span>
+                <div><p className="text-xs font-semibold">Customer Support</p><p className="mt-1 text-[10px] text-brand-muted">We're here to help</p></div>
+              </div>
+            </div>
+
+            {/* SIZE */}
+            <div className="border-t border-[#e8e0d6] py-5">
+              <p className="text-[10px] tracking-widest">SELECT SIZE</p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {["S", "M", "L", "XL", "XXL"].map(item => (
+                  <button
+                    key={item}
+                    onClick={() => setSize(item)}
+                    className={`h-11 min-w-11 border px-3 text-xs ${
+                      size === item ? "border-brand-dark bg-brand-dark text-white" : "border-[#ded5c9] hover:border-brand-gold"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* QUANTITY */}
+            <div className="flex items-center gap-5 py-4">
+              <p className="text-[10px] tracking-widest">QUANTITY</p>
+              <div className="flex items-center rounded-lg border border-[#ded5c9] bg-white">
+                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="p-3"><Minus size={13} /></button>
+                <span className="min-w-8 text-center text-xs">{quantity}</span>
+                <button onClick={() => setQuantity(Math.min(10, quantity + 1))} className="p-3"><Plus size={13} /></button>
+              </div>
+              <span className="text-xs text-brand-muted">Total: â‚¹{money(finalPrice * quantity)}</span>
+            </div>
+
+            {/* ACTION BUTTONS */}
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button onClick={handleAdd} className="flex items-center justify-center gap-2 rounded-xl bg-brand-dark px-3 py-4 text-[10px] tracking-wider text-white transition hover:bg-brand-burgundy">
+                <ShoppingBag size={16} /> ADD TO BAG
+              </button>
+              <button onClick={handleBuyNow} className="flex items-center justify-center gap-2 rounded-xl bg-brand-burgundy px-3 py-4 text-[10px] tracking-wider text-white transition hover:opacity-90">
+                BUY NOW <ArrowRight size={15} />
+              </button>
+            </div>
+
+            <button
+              onClick={() => toggleWishlist(product)}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#ded5c9] bg-white/50 py-4 text-[10px] tracking-widest hover:border-brand-gold"
+            >
+              <Heart size={16} className={isWishlisted(product.id) ? "fill-brand-burgundy text-brand-burgundy" : ""} />
+              {isWishlisted(product.id) ? "ADDED TO WISHLIST" : "ADD TO WISHLIST"}
+            </button>
+
+            {/* COUPON */}
+            <div className="mt-6 rounded-xl border border-[#e8e0d6] bg-white/60 p-5">
+              <p className="flex items-center gap-2 text-xs font-semibold"><Tag size={16} className="text-brand-gold" /> SPECIAL OFFER</p>
+              <p className="mt-2 text-xs text-brand-muted">Use coupon LIBAAS10 to get 10% off this product.</p>
+              <div className="mt-4 flex gap-2">
+                <input
+                  value={coupon}
+                  onChange={event => setCoupon(event.target.value)}
+                  placeholder="Enter coupon code"
+                  className="min-w-0 flex-1 border border-[#ded5c9] bg-white px-3 py-3 text-xs outline-none"
+                />
+                <button onClick={applyCoupon} className="bg-brand-dark px-4 text-[10px] text-white">APPLY</button>
+              </div>
+              {couponMessage && <p className="mt-3 text-xs text-brand-burgundy">{couponMessage}</p>}
+            </div>
+
+            {/* ACCORDION INFORMATION */}
+            <div className="mt-8 rounded-2xl border border-[#e8e0d6] bg-white/60 px-5">
+              {infoSections.map(section => (
+                <div key={section.title} className="border-b border-[#e8e0d6] last:border-0">
+                  <button
+                    onClick={() => setOpenInfo(openInfo === section.title ? "" : section.title)}
+                    className="flex w-full items-center justify-between gap-3 py-5 text-left text-sm font-semibold"
+                  >
+                    {section.title}
+                    {openInfo === section.title ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+                  </button>
+                  {openInfo === section.title && <div className="pb-6 text-sm">{section.content}</div>}
+                </div>
+              ))}
+            </div>
+
+            {/* CUSTOMER SUPPORT */}
+            <div className="mt-6 rounded-xl border border-[#f0dfd3] bg-[#fff8f3] p-5">
+              <div className="flex gap-3">
+                <Headphones className="shrink-0 text-brand-burgundy" size={21} />
+                <div>
+                  <p className="text-xs font-semibold">Need help choosing?</p>
+                  <p className="mt-2 text-xs leading-6 text-brand-muted">Our team is here to help you find something special.</p>
+                  <Link to="/contact" className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-brand-burgundy">
+                    Contact Us <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* RELATED PRODUCTS */}
+        <section className="mt-24 border-t border-[#e8e0d6] pt-12">
+          <p className="text-center text-[9px] tracking-[0.25em] text-brand-gold">CURATED FOR YOU</p>
+          <h2 className="mt-3 text-center font-display text-4xl">You May Also Like</h2>
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+            {suggestedProducts.map(item => <ProductCard key={item.id} product={item} />)}
+          </div>
+        </section>
+      </div>
+    </main>
+  )
+}
+
+
+========== frontend\src\data\products.js ==========
+export const products = [
+  {
+    id: 1,
+    name: "Ivory Heritage Chikankari Suit",
+    category: "Chikankari",
+    price: 4890,
+    oldPrice: 5990,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&q=85"
+  },
+  {
+    id: 2,
+    name: "Noor Premium Embroidered Suit",
+    category: "Chikankari",
+    price: 5490,
+    oldPrice: null,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e8?w=900&q=85"
+  },
+  {
+    id: 3,
+    name: "Gulnaar Handcrafted Chikankari",
+    category: "Chikankari",
+    price: 6290,
+    oldPrice: 6990,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=900&q=85"
+  },
+  {
+    id: 4,
+    name: "Adaa Classic Lucknowi Suit",
+    category: "Chikankari",
+    price: 4590,
+    oldPrice: null,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1610030469668-8e9f641aaf5d?w=900&q=85"
+  },
+  {
+    id: 5,
+    name: "The Gulab Handcrafted Saree",
+    category: "Sarees",
+    price: 7290,
+    oldPrice: null,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1610030469668-8e9f641aaf5d?w=900&q=85"
+  },
+  {
+    id: 6,
+    name: "Royal Rose Festive Saree",
+    category: "Sarees",
+    price: 8990,
+    oldPrice: 9990,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1610189012906-4c4e7f7b7d8a?w=900&q=85"
+  },
+  {
+    id: 7,
+    name: "Meher Silk Statement Saree",
+    category: "Sarees",
+    price: 8290,
+    oldPrice: null,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&q=85"
+  },
+  {
+    id: 8,
+    name: "Gulabi Heritage Saree",
+    category: "Sarees",
+    price: 6790,
+    oldPrice: 7490,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e8?w=900&q=85"
+  },
+  {
+    id: 9,
+    name: "Noor-e-Anarkali Ensemble",
+    category: "Anarkali",
+    price: 8490,
+    oldPrice: null,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=900&q=85"
+  },
+  {
+    id: 10,
+    name: "The Royal Anarkali",
+    category: "Anarkali",
+    price: 9990,
+    oldPrice: 11990,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&q=85"
+  },
+  {
+    id: 11,
+    name: "Aabha Festive Anarkali",
+    category: "Anarkali",
+    price: 7890,
+    oldPrice: null,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e8?w=900&q=85"
+  },
+  {
+    id: 12,
+    name: "Zar-e-Noor Anarkali Suit",
+    category: "Anarkali",
+    price: 9290,
+    oldPrice: 10490,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1610030469668-8e9f641aaf5d?w=900&q=85"
+  }
+]
+
+export const categories = [
+  {
+    name: "Chikankari",
+    subtitle: "The soul of Lucknow",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1000&q=85",
+    link: "/chikankari"
+  },
+  {
+    name: "Sarees",
+    subtitle: "Elegance in every drape",
+    image: "https://images.unsplash.com/photo-1610030469668-8e9f641aaf5d?w=1000&q=85",
+    link: "/sarees"
+  },
+  {
+    name: "Anarkali",
+    subtitle: "Grace in every silhouette",
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e8?w=1000&q=85",
+    link: "/shop?category=Anarkali"
+  }
+]
+
+========== frontend\src\components\product\ProductCard.jsx ==========
+import { useState } from "react"
+import { Heart, ArrowUpRight, Eye, X, ShoppingBag } from "lucide-react"
+import { Link } from "react-router-dom"
+import { useWishlist } from "../../context/WishlistContext"
+import { useCart } from "../../context/CartContext"
+
+export default function ProductCard({ product }) {
+  const [quickView, setQuickView] = useState(false)
+  const [size, setSize] = useState("M")
+  const [added, setAdded] = useState(false)
+  const { toggleWishlist, isWishlisted } = useWishlist()
+  const { addToCart } = useCart()
+  const liked = isWishlisted(product.id)
+
+  function handleQuickAdd() {
+    addToCart(product, size)
+    setAdded(true)
+  }
+
+  return (
+    <>
+      <article className="group">
+        <div className="relative overflow-hidden bg-[#eee9e1]">
+          <Link to={`/product/${product.id}`}>
+            <img src={product.image} alt={product.name} loading="lazy" className="aspect-[3/4] w-full object-cover transition duration-700 ease-out group-hover:scale-[1.035]" />
+          </Link>
+
+          {product.tag && (
+            <span className="absolute left-3 top-3 bg-brand-ivory px-3 py-2 text-[8px] uppercase tracking-[0.15em]">
+              {product.tag}
+            </span>
+          )}
+
+          <button onClick={() => toggleWishlist(product)} aria-label={liked ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-brand-ivory/95 transition hover:bg-white">
+            <Heart size={17} className={liked ? "fill-brand-burgundy text-brand-burgundy" : ""} />
+          </button>
+
+          <button onClick={() => { setQuickView(true); setAdded(false) }} className="absolute bottom-0 left-0 flex w-full translate-y-full items-center justify-center gap-2 bg-brand-dark py-4 text-[9px] tracking-[0.2em] text-white transition duration-300 group-hover:translate-y-0">
+            <Eye size={14} /> QUICK VIEW
+          </button>
+        </div>
+
+        <div className="pt-4">
+          <p className="text-[9px] uppercase tracking-[0.18em] text-brand-gold">{product.category}</p>
+          <Link to={`/product/${product.id}`}>
+            <h3 className="mt-2 font-display text-xl leading-snug text-brand-dark">{product.name}</h3>
+          </Link>
+          <div className="mt-2 flex items-center gap-3 text-sm">
+            <span className="font-medium">₹{product.price.toLocaleString("en-IN")}</span>
+            {product.oldPrice && <span className="text-xs text-brand-muted line-through">₹{product.oldPrice.toLocaleString("en-IN")}</span>}
+          </div>
+        </div>
+      </article>
+
+      {quickView && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4" onClick={() => setQuickView(false)}>
+          <div className="relative grid w-full max-w-3xl overflow-hidden bg-brand-ivory md:grid-cols-2" onClick={event => event.stopPropagation()}>
+            <button onClick={() => setQuickView(false)} aria-label="Close quick view" className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-brand-ivory">
+              <X size={19} />
+            </button>
+            <img src={product.image} alt={product.name} className="h-full max-h-[65vh] w-full object-cover md:max-h-[560px]" />
+            <div className="flex flex-col justify-center p-6 md:p-9">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-brand-gold">{product.category}</p>
+              <h2 className="mt-3 font-display text-3xl">{product.name}</h2>
+              <p className="mt-4 text-lg">₹{product.price.toLocaleString("en-IN")}</p>
+              <p className="mt-5 text-xs leading-6 text-brand-muted">A thoughtfully selected expression of Indian elegance.</p>
+
+              <p className="mt-7 text-[9px] uppercase tracking-widest">Select size</p>
+              <div className="mt-3 flex gap-2">
+                {["S", "M", "L", "XL", "XXL"].map(item => (
+                  <button key={item} onClick={() => setSize(item)} className={`h-10 w-10 border text-xs ${size === item ? "border-brand-dark bg-brand-dark text-white" : "border-[#ded5c9]"}`}>
+                    {item}
+                  </button>
+                ))}
+              </div>
+
+              <button onClick={handleQuickAdd} className="mt-7 flex items-center justify-center gap-3 bg-brand-dark px-5 py-4 text-[10px] tracking-[0.18em] text-white hover:bg-brand-burgundy">
+                <ShoppingBag size={15} /> {added ? "ADDED TO BAG" : "ADD TO BAG"}
+              </button>
+              <Link to={`/product/${product.id}`} onClick={() => setQuickView(false)} className="mt-5 text-center text-[9px] uppercase tracking-[0.18em] underline underline-offset-4">
+                View full details <ArrowUpRight size={12} className="inline" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}

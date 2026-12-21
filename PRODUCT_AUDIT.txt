@@ -1,0 +1,2830 @@
+﻿LAKHNAVI LIBAAS - PRODUCT MODULE AUDIT
+
+========== backend\src FILE TREE ==========
+\backend\src\server.js
+\backend\src\config\db.js
+\backend\src\middleware\auth.js
+\backend\src\models\Order.js
+\backend\src\models\Product.js
+\backend\src\models\User.js
+\backend\src\routes\adminDashboardRoutes.js
+\backend\src\routes\authRoutes-backup-20261220-185013.js
+\backend\src\routes\authRoutes.js
+\backend\src\routes\healthRoutes.js
+\backend\src\routes\orderRoutes.js
+\backend\src\routes\productRoutes.js
+\backend\src\routes\uploadRoutes.js
+\backend\src\services\emailService.js
+\backend\src\services\r2Service.js
+\backend\src\services\razorpayService.js
+
+========== frontend\src FILE TREE ==========
+\frontend\src\App.jsx
+\frontend\src\index.css
+\frontend\src\main.jsx
+\frontend\src\admin\components\AdminHeader.jsx
+\frontend\src\admin\components\AdminSidebar.jsx
+\frontend\src\admin\data\modules.js
+\frontend\src\admin\data\navigation.js
+\frontend\src\admin\layouts\AdminLayout.jsx
+\frontend\src\admin\pages\Activity.jsx
+\frontend\src\admin\pages\AdminAnalytics.jsx
+\frontend\src\admin\pages\AdminDashboard.jsx
+\frontend\src\admin\pages\AdminLogin.jsx
+\frontend\src\admin\pages\AdminModulePage.jsx
+\frontend\src\admin\pages\AdminReports.jsx
+\frontend\src\admin\pages\Analytics.jsx
+\frontend\src\admin\pages\Categories.jsx
+\frontend\src\admin\pages\Content.jsx
+\frontend\src\admin\pages\Customers.jsx
+\frontend\src\admin\pages\Discounts.jsx
+\frontend\src\admin\pages\Inventory.jsx
+\frontend\src\admin\pages\Marketing.jsx
+\frontend\src\admin\pages\Orders.jsx
+\frontend\src\admin\pages\Payments.jsx
+\frontend\src\admin\pages\Products.jsx
+\frontend\src\admin\pages\Reports.jsx
+\frontend\src\admin\pages\Returns.jsx
+\frontend\src\admin\pages\Reviews.jsx
+\frontend\src\admin\pages\Settings.jsx
+\frontend\src\admin\pages\Shipping.jsx
+\frontend\src\admin\pages\Staff.jsx
+\frontend\src\admin\pages\Support.jsx
+\frontend\src\assets\hero.png
+\frontend\src\assets\react.svg
+\frontend\src\assets\vite.svg
+\frontend\src\components\common\SectionHeading.jsx
+\frontend\src\components\home\BrandStory.jsx
+\frontend\src\components\home\CategoryShowcase.jsx
+\frontend\src\components\home\FeaturedProducts.jsx
+\frontend\src\components\home\HeroSection.jsx
+\frontend\src\components\home\HomeBenefitsBar.jsx
+\frontend\src\components\home\HomeCollection.jsx
+\frontend\src\components\home\Newsletter.jsx
+\frontend\src\components\home\ReelsSection.jsx
+\frontend\src\components\home\ReviewsSection.jsx
+\frontend\src\components\layout\AnnouncementBar.jsx
+\frontend\src\components\layout\Footer-backup-20261218-155008.jsx.bak
+\frontend\src\components\layout\Footer.jsx
+\frontend\src\components\layout\Footer.jsx.backup-sitemap-fix
+\frontend\src\components\layout\Navbar.jsx
+\frontend\src\components\layout\Navbar.jsx.backup
+\frontend\src\components\product\ProductCard.jsx
+\frontend\src\context\AccountContext.jsx
+\frontend\src\context\CartContext.jsx
+\frontend\src\context\StoreDataContext.jsx
+\frontend\src\context\WishlistContext.jsx
+\frontend\src\data\homeBanners.js
+\frontend\src\data\products.js
+\frontend\src\layouts\MainLayout.jsx
+\frontend\src\lib\api.js
+\frontend\src\pages\About.jsx
+\frontend\src\pages\AdminOrders.jsx
+\frontend\src\pages\Auth.jsx
+\frontend\src\pages\Cart.jsx
+\frontend\src\pages\Checkout.jsx
+\frontend\src\pages\Contact.jsx
+\frontend\src\pages\Home.jsx
+\frontend\src\pages\InformationPage.jsx
+\frontend\src\pages\Offers.jsx
+\frontend\src\pages\OrderSuccess.jsx
+\frontend\src\pages\ProductDetails.jsx
+\frontend\src\pages\Shop.jsx
+\frontend\src\pages\Wishlist.jsx
+\frontend\src\pages\account\AccountLayout.jsx
+\frontend\src\pages\account\AddressBook.jsx
+\frontend\src\pages\account\Dashboard.jsx
+\frontend\src\pages\account\EditProfile.jsx
+\frontend\src\pages\account\MyOrders.jsx
+\frontend\src\pages\account\MyTickets.jsx
+\frontend\src\pages\account\OrderDetails.jsx
+\frontend\src\pages\account\PrivacySecurity.jsx
+\frontend\src\pages\account\RaiseTicket.jsx
+\frontend\src\pages\account\TrackOrder.jsx
+\frontend\src\pages\footer-pages\Authenticity.jsx
+\frontend\src\pages\footer-pages\Authenticity.jsx.backup-20261218-152632
+\frontend\src\pages\footer-pages\Blogs-backup-20261218-151103.jsx
+\frontend\src\pages\footer-pages\Blogs.jsx
+\frontend\src\pages\footer-pages\CancellationPolicy.backup-20261218-154310.jsx
+\frontend\src\pages\footer-pages\CancellationPolicy.jsx
+\frontend\src\pages\footer-pages\Careers.jsx
+\frontend\src\pages\footer-pages\Careers.jsx.backup-20261218-153520
+\frontend\src\pages\footer-pages\ContentPage.jsx
+\frontend\src\pages\footer-pages\FAQ-backup-20261218-151412.jsx
+\frontend\src\pages\footer-pages\FAQ.jsx
+\frontend\src\pages\footer-pages\GrievanceRedressal.backup-20261218-154445.jsx
+\frontend\src\pages\footer-pages\GrievanceRedressal.jsx
+\frontend\src\pages\footer-pages\OurCraft.jsx
+\frontend\src\pages\footer-pages\OurHeritage.jsx
+\frontend\src\pages\footer-pages\PaymentSecurity.jsx
+\frontend\src\pages\footer-pages\PrivacyPolicy.jsx
+\frontend\src\pages\footer-pages\ReturnPolicy.jsx
+\frontend\src\pages\footer-pages\ShippingPolicy.jsx
+\frontend\src\pages\footer-pages\Sitemap.jsx
+\frontend\src\pages\footer-pages\SizeGuide.jsx
+\frontend\src\pages\footer-pages\Sustainability.jsx
+\frontend\src\pages\footer-pages\Terms.jsx
+\frontend\src\pages\footer-pages\Testimonials.jsx
+\frontend\src\pages\footer-pages\TrackOrder.jsx
+
+========== FILE: \backend\package.json ==========
+{
+    "name":  "lakhnavi-libaas-backend",
+    "version":  "1.0.0",
+    "description":  "",
+    "main":  "src/server.js",
+    "scripts":  {
+                    "start":  "node src/server.js",
+                    "dev":  "nodemon src/server.js"
+                },
+    "keywords":  [
+
+                 ],
+    "author":  "",
+    "license":  "ISC",
+    "type":  "commonjs",
+    "dependencies":  {
+                         "@aws-sdk/client-s3":  "^3.1194.0",
+                         "@aws-sdk/s3-request-presigner":  "^3.1194.0",
+                         "@getbrevo/brevo":  "^6.4.0",
+                         "bcryptjs":  "^3.0.3",
+                         "cors":  "^2.8.6",
+                         "dotenv":  "^18.0.10",
+                         "express":  "^5.3.0",
+                         "express-rate-limit":  "^8.7.6",
+                         "helmet":  "^9.0.0",
+                         "jsonwebtoken":  "^9.0.3",
+                         "mongoose":  "^9.13.6",
+                         "razorpay":  "^2.9.8"
+                     },
+    "devDependencies":  {
+                            "nodemon":  "^3.1.14"
+                        }
+}
+
+========== FILE: \backend\scripts\createAdmin.js ==========
+require("dotenv").config();
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const readline = require("readline");
+const User = require("../src/models/User");
+
+function ask(question) {
+  return new Promise(resolve => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    rl.question(question, answer => {
+      rl.close();
+      resolve(answer.trim());
+    });
+  });
+}
+
+function askPassword(question) {
+  return new Promise(resolve => {
+    const stdin = process.stdin;
+    const stdout = process.stdout;
+    stdout.write(question);
+    let value = "";
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding("utf8");
+
+    function onData(char) {
+      if (char === "\u0003") {
+        stdin.setRawMode(false);
+        process.exit(1);
+      }
+      if (char === "\r" || char === "\n") {
+        stdin.setRawMode(false);
+        stdin.pause();
+        stdin.removeListener("data", onData);
+        stdout.write("\n");
+        resolve(value);
+      } else if (char === "\u007f" || char === "\b") {
+        value = value.slice(0, -1);
+      } else if (char >= " ") {
+        value += char;
+      }
+    }
+
+    stdin.on("data", onData);
+  });
+}
+
+async function main() {
+  if (!process.env.MONGODB_URI) {
+    throw new Error("MONGODB_URI is not configured in backend .env");
+  }
+
+  const name = await ask("Admin display name: ");
+  const email = (await ask("Admin email: ")).toLowerCase();
+  const password = await askPassword("Create admin password (minimum 12 characters): ");
+
+  if (!name || !email.includes("@") || password.length < 12) {
+    throw new Error("Enter a name, valid email and password with at least 12 characters.");
+  }
+
+  await mongoose.connect(process.env.MONGODB_URI);
+
+  const existing = await User.findOne({ email }).select("+password");
+  const hashedPassword = await bcrypt.hash(password, 12);
+
+  if (existing) {
+    existing.name = name;
+    existing.password = hashedPassword;
+    existing.role = "admin";
+    existing.isActive = true;
+    await existing.save();
+    console.log("Existing account updated with administrator access.");
+  } else {
+    await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      role: "admin",
+      isActive: true
+    });
+    console.log("Administrator account created successfully.");
+  }
+}
+
+main()
+  .catch(error => {
+    console.error("Admin setup failed:", error.message);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    if (mongoose.connection.readyState) await mongoose.disconnect();
+  });
+
+========== FILE: \backend\src\models\Product.js ==========
+const mongoose = require("mongoose");
+
+const productSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  slug: { type: String, required: true, unique: true, lowercase: true },
+  description: { type: String, default: "" },
+  category: { type: String, required: true },
+  price: { type: Number, required: true, min: 0 },
+  oldPrice: { type: Number, default: 0 },
+  sku: { type: String, trim: true },
+  stock: { type: Number, default: 0, min: 0 },
+  sizes: [String],
+  colors: [String],
+  image: { type: String, default: "" },
+  images: [String],
+  tag: { type: String, default: "" },
+  isActive: { type: Boolean, default: true },
+  featured: { type: Boolean, default: false }
+}, { timestamps: true });
+
+productSchema.index({ name: "text", description: "text", category: "text" });
+
+module.exports = mongoose.model("Product", productSchema);
+
+========== FILE: \backend\src\routes\adminDashboardRoutes.js ==========
+const router = require("express").Router();
+const Order = require("../models/Order");
+const Product = require("../models/Product");
+const User = require("../models/User");
+const { protect, adminOnly } = require("../middleware/auth");
+
+router.get("/dashboard", protect, adminOnly, async (req, res, next) => {
+  try {
+    const collectedFilter = {
+      $or: [
+        { paymentStatus: "paid" },
+        { paymentMethod: "cod", orderStatus: "delivered" }
+      ]
+    };
+
+    const [
+      revenueResult,
+      orderCount,
+      customerCount,
+      productCount,
+      lowStockCount,
+      monthlyRevenue,
+      recentOrders
+    ] = await Promise.all([
+      Order.aggregate([
+        { $match: collectedFilter },
+        { $group: { _id: null, total: { $sum: "$total" } } }
+      ]),
+      Order.countDocuments(),
+      User.countDocuments({ role: "customer", isActive: true }),
+      Product.countDocuments({ isActive: true }),
+      Product.countDocuments({ isActive: true, stock: { $lte: 5 } }),
+      Order.aggregate([
+        { $match: collectedFilter },
+        {
+          $group: {
+            _id: { $dateToString: { format: "%Y-%m", date: "$createdAt", timezone: "Asia/Kolkata" } },
+            revenue: { $sum: "$total" }
+          }
+        },
+        { $sort: { _id: 1 } }
+      ]),
+      Order.find()
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .select("orderNumber customer items total orderStatus paymentStatus createdAt")
+        .lean()
+    ]);
+
+    res.json({
+      stats: {
+        totalRevenue: revenueResult[0]?.total || 0,
+        totalOrders: orderCount,
+        totalCustomers: customerCount,
+        totalProducts: productCount,
+        lowStockProducts: lowStockCount
+      },
+      monthlyRevenue: monthlyRevenue.map(item => ({
+        month: item._id,
+        revenue: item.revenue
+      })),
+      recentOrders: recentOrders.map(order => ({
+        id: order._id,
+        orderNumber: order.orderNumber,
+        customer: order.customer?.name || "Guest",
+        product: order.items?.[0]?.name || "—",
+        amount: order.total || 0,
+        status: order.orderStatus || "placed",
+        date: order.createdAt
+      }))
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+// Analytics API — all figures are calculated from MongoDB records.
+router.get("/analytics", protect, adminOnly, async (req, res, next) => {
+  try {
+    const allowedRanges = ["7d", "30d", "90d", "12m"];
+    const range = allowedRanges.includes(req.query.range) ? req.query.range : "30d";
+    const now = new Date();
+    const start = new Date(now);
+
+    if (range === "7d") start.setDate(start.getDate() - 6);
+    else if (range === "30d") start.setDate(start.getDate() - 29);
+    else if (range === "90d") start.setDate(start.getDate() - 89);
+    else start.setMonth(start.getMonth() - 11);
+
+    start.setHours(0, 0, 0, 0);
+
+    // Revenue includes paid online orders and delivered COD orders.
+    const collectedFilter = {
+      createdAt: { $gte: start, $lte: now },
+      $or: [
+        { paymentStatus: "paid" },
+        { paymentMethod: "cod", orderStatus: "delivered" }
+      ]
+    };
+
+    const periodFilter = { createdAt: { $gte: start, $lte: now } };
+    const dateFormat = range === "12m" ? "%Y-%m" : "%Y-%m-%d";
+
+    const [
+      revenueRows,
+      orderCount,
+      customerCount,
+      newCustomerCount,
+      productCount,
+      lowStockCount,
+      trendRows,
+      statusRows,
+      paymentRows,
+      topProducts,
+      averageOrderRows
+    ] = await Promise.all([
+      Order.aggregate([
+        { $match: collectedFilter },
+        { $group: { _id: null, revenue: { $sum: "$total" } } }
+      ]),
+      Order.countDocuments(periodFilter),
+      User.countDocuments({ role: "customer", isActive: true }),
+      User.countDocuments({ role: "customer", isActive: true, createdAt: periodFilter.createdAt }),
+      Product.countDocuments({ isActive: true }),
+      Product.countDocuments({ isActive: true, stock: { $lte: 5 } }),
+      Order.aggregate([
+        { $match: collectedFilter },
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: dateFormat,
+                date: "$createdAt",
+                timezone: "Asia/Kolkata"
+              }
+            },
+            revenue: { $sum: "$total" },
+            orders: { $sum: 1 }
+          }
+        },
+        { $sort: { _id: 1 } }
+      ]),
+      Order.aggregate([
+        { $match: periodFilter },
+        { $group: { _id: "$orderStatus", count: { $sum: 1 } } },
+        { $sort: { count: -1 } }
+      ]),
+      Order.aggregate([
+        { $match: periodFilter },
+        { $group: { _id: "$paymentStatus", count: { $sum: 1 } } },
+        { $sort: { count: -1 } }
+      ]),
+      Order.aggregate([
+        { $match: collectedFilter },
+        { $unwind: "$items" },
+        {
+          $group: {
+            _id: "$items.product",
+            name: { $first: "$items.name" },
+            quantity: { $sum: "$items.quantity" },
+            revenue: {
+              $sum: {
+                $multiply: [
+                  { $ifNull: ["$items.price", 0] },
+                  { $ifNull: ["$items.quantity", 0] }
+                ]
+              }
+            }
+          }
+        },
+        { $sort: { quantity: -1, revenue: -1 } },
+        { $limit: 8 }
+      ]),
+      Order.aggregate([
+        { $match: periodFilter },
+        { $group: { _id: null, average: { $avg: "$total" } } }
+      ])
+    ]);
+
+    const revenue = revenueRows[0]?.revenue || 0;
+
+    res.json({
+      range,
+      generatedAt: now,
+      summary: {
+        revenue,
+        totalOrders: orderCount,
+        totalCustomers: customerCount,
+        newCustomers: newCustomerCount,
+        totalProducts: productCount,
+        lowStockProducts: lowStockCount,
+        averageOrderValue: averageOrderRows[0]?.average || 0
+      },
+      salesTrend: trendRows.map(row => ({
+        date: row._id,
+        revenue: row.revenue,
+        orders: row.orders
+      })),
+      orderStatuses: statusRows.map(row => ({
+        status: row._id || "unknown",
+        count: row.count
+      })),
+      paymentStatuses: paymentRows.map(row => ({
+        status: row._id || "unknown",
+        count: row.count
+      })),
+      topProducts: topProducts.map(row => ({
+        id: row._id,
+        name: row.name || "Product",
+        quantity: row.quantity,
+        revenue: row.revenue
+      }))
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Reports: all figures and rows come from MongoDB Order documents.
+router.get("/reports", protect, adminOnly, async (req, res, next) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+    const skip = (page - 1) * limit;
+    const statuses = ["placed", "confirmed", "processing", "shipped", "delivered", "cancelled", "returned"];
+    const payments = ["pending", "paid", "failed", "refunded"];
+    const filter = {};
+
+    if (req.query.status && req.query.status !== "all") {
+      if (!statuses.includes(req.query.status)) return res.status(400).json({ message: "Invalid order status." });
+      filter.orderStatus = req.query.status;
+    }
+    if (req.query.paymentStatus && req.query.paymentStatus !== "all") {
+      if (!payments.includes(req.query.paymentStatus)) return res.status(400).json({ message: "Invalid payment status." });
+      filter.paymentStatus = req.query.paymentStatus;
+    }
+    if (req.query.from || req.query.to) {
+      const range = {};
+      if (req.query.from) {
+        const d = new Date(`${req.query.from}T00:00:00.000Z`);
+        if (Number.isNaN(d.getTime())) return res.status(400).json({ message: "Invalid from date." });
+        range.$gte = d;
+      }
+      if (req.query.to) {
+        const d = new Date(`${req.query.to}T23:59:59.999Z`);
+        if (Number.isNaN(d.getTime())) return res.status(400).json({ message: "Invalid to date." });
+        range.$lte = d;
+      }
+      filter.createdAt = range;
+    }
+    const search = String(req.query.search || "").trim().slice(0, 100);
+    if (search) {
+      const safe = search.replace(/[.*+?^${}()|[\]\\]/g, "\\module.exports = router;");
+      const rx = new RegExp(safe, "i");
+      filter.$or = [
+        { orderNumber: rx }, { "customer.name": rx },
+        { "customer.email": rx }, { "customer.phone": rx }
+      ];
+    }
+
+    const collectedFilter = {
+      $and: [
+        filter,
+        { $or: [{ paymentStatus: "paid" }, { paymentMethod: "cod", orderStatus: "delivered" }] }
+      ]
+    };
+
+    const [orders, total, totals, collected, collectedOrders, orderStatuses, paymentStatuses] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit)
+        .select("orderNumber customer items subtotal shipping discount total paymentMethod paymentStatus orderStatus createdAt").lean(),
+      Order.countDocuments(filter),
+      Order.aggregate([{ $match: filter }, { $group: {
+        _id: null, grossSales: { $sum: { $ifNull: ["$total", 0] } },
+        averageOrderValue: { $avg: { $ifNull: ["$total", 0] } }
+      }}]),
+      Order.aggregate([{ $match: collectedFilter }, { $group: {
+        _id: null, revenue: { $sum: { $ifNull: ["$total", 0] } }
+      }}]),
+      Order.countDocuments(collectedFilter),
+      Order.aggregate([{ $match: filter }, { $group: { _id: "$orderStatus", count: { $sum: 1 } } }, { $sort: { count: -1 } }]),
+      Order.aggregate([{ $match: filter }, { $group: { _id: "$paymentStatus", count: { $sum: 1 } } }, { $sort: { count: -1 } }])
+    ]);
+
+    res.json({
+      pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+      summary: {
+        totalOrders: total,
+        grossSales: totals[0]?.grossSales || 0,
+        averageOrderValue: totals[0]?.averageOrderValue || 0,
+        collectedRevenue: collected[0]?.revenue || 0,
+        collectedOrders
+      },
+      orderStatuses: orderStatuses.map(x => ({ status: x._id || "unknown", count: x.count })),
+      paymentStatuses: paymentStatuses.map(x => ({ status: x._id || "unknown", count: x.count })),
+      orders: orders.map(o => ({
+        id: o._id, orderNumber: o.orderNumber, customer: o.customer?.name || "Guest",
+        email: o.customer?.email || "", phone: o.customer?.phone || "",
+        items: (o.items || []).reduce((n, i) => n + (Number(i.quantity) || 0), 0),
+        productNames: (o.items || []).map(i => i.name).filter(Boolean),
+        subtotal: o.subtotal || 0, shipping: o.shipping || 0, discount: o.discount || 0,
+        total: o.total || 0, paymentMethod: o.paymentMethod || "",
+        paymentStatus: o.paymentStatus || "pending", orderStatus: o.orderStatus || "placed",
+        createdAt: o.createdAt
+      }))
+    });
+  } catch (error) { next(error); }
+});
+module.exports = router;
+
+
+
+========== FILE: \backend\src\routes\productRoutes.js ==========
+const router = require("express").Router();
+const Product = require("../models/Product");
+const { protect, adminOnly } = require("../middleware/auth");
+
+router.get("/", async (req, res, next) => {
+  try {
+    const { search, category, page = 1, limit = 20 } = req.query;
+    const filter = { isActive: true };
+    if (category) filter.category = category;
+    if (search) filter.$text = { $search: search };
+
+    const products = await Product.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(Math.min(Number(limit) || 20, 100))
+      .skip((Math.max(Number(page) || 1, 1) - 1) * Math.min(Number(limit) || 20, 100));
+
+    res.json({ products });
+  } catch (e) { next(e); }
+});
+
+router.get("/:id", async (req, res, next) => {
+  try {
+    const product = await Product.findOne({ _id: req.params.id, isActive: true });
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    res.json({ product });
+  } catch (e) { next(e); }
+});
+
+router.post("/", protect, adminOnly, async (req, res, next) => {
+  try {
+    const product = await Product.create(req.body);
+    res.status(201).json({ product });
+  } catch (e) { next(e); }
+});
+
+router.patch("/:id", protect, adminOnly, async (req, res, next) => {
+  try {
+    const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+      new: true, runValidators: true
+    });
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    res.json({ product });
+  } catch (e) { next(e); }
+});
+
+router.delete("/:id", protect, adminOnly, async (req, res, next) => {
+  try {
+    const product = await Product.findByIdAndUpdate(req.params.id, { isActive: false }, { new: true });
+    if (!product) return res.status(404).json({ message: "Product not found" });
+    res.json({ message: "Product archived" });
+  } catch (e) { next(e); }
+});
+
+module.exports = router;
+
+========== FILE: \backend\src\routes\uploadRoutes.js ==========
+const router = require("express").Router();
+const { protect, adminOnly } = require("../middleware/auth");
+const { createUploadUrl } = require("../services/r2Service");
+
+router.post("/presign", protect, adminOnly, async (req, res, next) => {
+  try {
+    const result = await createUploadUrl({ contentType: req.body.contentType });
+    res.json(result);
+  } catch (e) { next(e); }
+});
+
+module.exports = router;
+
+========== FILE: \backend\src\services\r2Service.js ==========
+const { S3Client, PutObjectCommand } = require("@aws-sdk/client-s3");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
+const crypto = require("crypto");
+
+function getR2Client() {
+  const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env;
+  if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) {
+    throw new Error("Cloudflare R2 is not configured");
+  }
+
+  return new S3Client({
+    region: "auto",
+    endpoint: `https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    credentials: {
+      accessKeyId: R2_ACCESS_KEY_ID,
+      secretAccessKey: R2_SECRET_ACCESS_KEY
+    }
+  });
+}
+
+async function createUploadUrl({ contentType }) {
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
+  if (!allowed.includes(contentType)) throw new Error("Unsupported image type");
+
+  const bucket = process.env.R2_BUCKET_NAME;
+  if (!bucket) throw new Error("R2 bucket is not configured");
+
+  const key = `products/${Date.now()}-${crypto.randomBytes(8).toString("hex")}`;
+  const command = new PutObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ContentType: contentType
+  });
+
+  const uploadUrl = await getSignedUrl(getR2Client(), command, { expiresIn: 300 });
+  const base = (process.env.R2_PUBLIC_URL || "").replace(/\/$/, "");
+
+  return {
+    uploadUrl,
+    key,
+    publicUrl: base ? `${base}/${key}` : null,
+    expiresIn: 300
+  };
+}
+
+module.exports = { createUploadUrl };
+
+========== FILE: \frontend\package.json ==========
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/devtools": "^0.9.2",
+    "@vitejs/devtools-rolldown": "^0.9.2",
+    "@vitejs/devtools-vite": "^0.9.2",
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "vite": "^8.4.3"
+  }
+}
+
+========== FILE: \frontend\src\admin\components\AdminHeader.jsx ==========
+import { Bell, Menu, Search, ExternalLink, LogOut } from "lucide-react";
+import { Link } from "react-router-dom";
+
+export default function AdminHeader({ onMenuClick, admin, onLogout }) {
+  return (
+    <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#EAE5DC] bg-white/95 px-4 backdrop-blur md:px-8">
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={onMenuClick} className="rounded-lg p-2 text-[#071A32] hover:bg-[#F5F1EA] lg:hidden" aria-label="Open menu">
+          <Menu size={21} />
+        </button>
+        <div className="hidden items-center gap-2 rounded-lg bg-[#F7F5F0] px-3 py-2 text-sm text-[#8A877F] md:flex">
+          <Search size={16} />
+          <span>Admin Portal</span>
+        </div>
+        <span className="text-sm font-medium text-[#071A32] md:hidden">Admin Portal</span>
+      </div>
+
+      <div className="flex items-center gap-3 md:gap-5">
+        <Link to="/" target="_blank" rel="noreferrer" className="hidden items-center gap-2 text-xs font-medium text-[#81786D] hover:text-[#071A32] sm:flex">
+          View Store <ExternalLink size={14} />
+        </Link>
+        <button type="button" className="relative rounded-full p-2 text-[#071A32] hover:bg-[#F5F1EA]" aria-label="Notifications">
+          <Bell size={19} />
+        </button>
+        <div className="flex items-center gap-2 border-l border-[#EAE5DC] pl-3 md:pl-5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#071A32] font-serif text-sm uppercase text-[#D9BD91]">
+            {(admin?.name || "A").charAt(0)}
+          </div>
+          <div className="hidden sm:block">
+            <p className="max-w-[150px] truncate text-xs font-semibold text-[#071A32]">{admin?.name || "Administrator"}</p>
+            <p className="text-[10px] text-[#8A877F]">{admin?.email || "Admin"}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="flex items-center gap-2 rounded-lg border border-[#EAE5DC] px-3 py-2 text-xs font-semibold text-[#071A32] hover:border-[#B77A69] hover:text-[#9A5548]"
+          title="Sign out"
+        >
+          <LogOut size={16} />
+          <span className="hidden sm:inline">Logout</span>
+        </button>
+      </div>
+    </header>
+  );
+}
+
+========== FILE: \frontend\src\admin\components\AdminSidebar.jsx ==========
+import { NavLink } from "react-router-dom"
+import { X, Gem } from "lucide-react"
+import { adminNavigation } from "../data/navigation"
+
+export default function AdminSidebar({ open, onClose }) {
+  return (
+    <>
+      {open && (
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+        />
+      )}
+
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[270px] flex-col bg-[#071A32] text-white transition-transform duration-300 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex h-[82px] items-center justify-between border-b border-white/10 px-6">
+          <div>
+            <div className="flex items-center gap-2">
+              <Gem size={21} className="text-[#D9BD91]" />
+              <span className="font-serif text-xl tracking-[0.12em]">LAKHNAVI</span>
+            </div>
+            <p className="mt-1 pl-7 text-[9px] tracking-[0.36em] text-[#D9BD91]">LIBAAS · ADMIN</p>
+          </div>
+          <button type="button" onClick={onClose} className="lg:hidden" aria-label="Close sidebar">
+            <X size={20} />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-6 overflow-y-auto px-4 py-6">
+          {adminNavigation.map((group) => (
+            <div key={group.title}>
+              <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.2em] text-white/40">{group.title}</p>
+              <div className="space-y-1">
+                {group.items.map(({ label, path, icon: Icon }) => (
+                  <NavLink
+                    key={path}
+                    to={path}
+                    end={path === "/admin"}
+                    onClick={onClose}
+                    className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition ${isActive ? "bg-[#D9BD91] font-semibold text-[#071A32]" : "text-white/70 hover:bg-white/10 hover:text-white"}`}
+                  >
+                    <Icon size={17} strokeWidth={1.7} />
+                    {label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className="border-t border-white/10 p-5">
+          <p className="text-xs text-white/70">LAKHNAVI LIBAAS</p>
+          <p className="mt-1 text-[10px] text-white/35">Store Management Portal</p>
+        </div>
+      </aside>
+    </>
+  )
+}
+
+========== FILE: \frontend\src\admin\layouts\AdminLayout.jsx ==========
+import { useEffect, useState } from "react";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import AdminSidebar from "../components/AdminSidebar";
+import AdminHeader from "../components/AdminHeader";
+import { api, getToken, setToken } from "../../lib/api";
+
+export default function AdminLayout() {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [authStatus, setAuthStatus] = useState("checking");
+  const [admin, setAdmin] = useState(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+
+    async function verifyAdmin() {
+      if (!getToken()) {
+        if (active) setAuthStatus("unauthorized");
+        return;
+      }
+
+      try {
+        const result = await api.me();
+        if (!active) return;
+
+        if (result.user?.role !== "admin") {
+          setToken("");
+          setAuthStatus("unauthorized");
+          return;
+        }
+
+        setAdmin(result.user);
+        setAuthStatus("authorized");
+      } catch {
+        if (active) {
+          setToken("");
+          setAuthStatus("unauthorized");
+        }
+      }
+    }
+
+    verifyAdmin();
+    return () => { active = false; };
+  }, []);
+
+  function handleLogout() {
+    setToken("");
+    setAdmin(null);
+    navigate("/admin/login", { replace: true });
+  }
+
+  if (authStatus === "checking") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#071A32] text-sm text-white">
+        Verifying administrator access...
+      </div>
+    );
+  }
+
+  if (authStatus !== "authorized") {
+    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#F7F6F2] text-[#252B33]">
+      <AdminSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <div className="min-h-screen lg:pl-[270px]">
+        <AdminHeader
+          onMenuClick={() => setSidebarOpen(true)}
+          admin={admin}
+          onLogout={handleLogout}
+        />
+        <main key={location.pathname} className="mx-auto w-full max-w-[1600px] p-4 md:p-8">
+          <Outlet />
+        </main>
+        <footer className="px-8 pb-6 text-center text-[10px] tracking-wide text-[#9A958B]">
+          © {new Date().getFullYear()} LAKHNAVI LIBAAS · ADMINISTRATION
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+========== FILE: \frontend\src\admin\pages\AdminAnalytics.jsx ==========
+import { useEffect, useMemo, useState } from "react";
+import {
+  IndianRupee, ShoppingBag, Users, Package, RefreshCw,
+  TrendingUp, Download, AlertTriangle, BarChart3
+} from "lucide-react";
+import { api } from "../../lib/api";
+
+const money = value => new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", maximumFractionDigits: 0
+}).format(Number(value || 0));
+
+const label = value => String(value || "Unknown")
+  .replace(/([A-Z])/g, " $1")
+  .replace(/^\w/, c => c.toUpperCase());
+
+function Metric({ title, value, icon: Icon, note }) {
+  return (
+    <div className="rounded-xl border border-[#ECE7DE] bg-white p-5 shadow-sm">
+      <div className="flex items-center justify-between">
+        <p className="text-[10px] font-semibold tracking-[0.13em] text-[#8A877F]">{title}</p>
+        <span className="rounded-lg bg-[#F7F3EC] p-2 text-[#A17D50]"><Icon size={18}/></span>
+      </div>
+      <p className="mt-5 font-serif text-2xl text-[#071A32]">{value}</p>
+      <p className="mt-2 text-xs text-[#A09A90]">{note}</p>
+    </div>
+  );
+}
+
+export default function AdminAnalytics() {
+  const [range, setRange] = useState("30d");
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function loadAnalytics(selectedRange = range) {
+    setLoading(true);
+    setError("");
+    try {
+      const result = await api.analytics(selectedRange);
+      setData(result);
+    } catch (err) {
+      setError(err.message || "Analytics could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { loadAnalytics(range); }, [range]);
+
+  const summary = data?.summary || {};
+  const trend = data?.salesTrend || [];
+  const maxRevenue = Math.max(1, ...trend.map(item => Number(item.revenue || 0)));
+  const totalStatusOrders = (data?.orderStatuses || []).reduce((sum, x) => sum + x.count, 0);
+  const totalPayments = (data?.paymentStatuses || []).reduce((sum, x) => sum + x.count, 0);
+
+  const csvRows = useMemo(() => [
+    ["Date", "Revenue", "Orders"],
+    ...trend.map(x => [x.date, x.revenue, x.orders])
+  ], [trend]);
+
+  function exportCsv() {
+    const csv = csvRows.map(row => row.map(value =>
+      `"${String(value ?? "").replace(/"/g, '""')}"`
+    ).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `lakhnavi-lib aas-sales-${range}.csv`.replaceAll(" ", "");
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-[#A17D50]">STORE PERFORMANCE</p>
+          <h1 className="font-serif text-3xl text-[#071A32] md:text-[34px]">Analytics</h1>
+          <p className="mt-2 text-sm text-[#8A877F]">Sales and store performance calculated from MongoDB.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <select value={range} onChange={e => setRange(e.target.value)}
+            className="rounded-lg border border-[#DED8CE] bg-white px-3 py-2.5 text-xs text-[#071A32]">
+            <option value="7d">Last 7 days</option>
+            <option value="30d">Last 30 days</option>
+            <option value="90d">Last 90 days</option>
+            <option value="12m">Last 12 months</option>
+          </select>
+          <button onClick={() => loadAnalytics()} disabled={loading}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#DED8CE] bg-white px-3 py-2.5 text-xs font-semibold text-[#071A32] disabled:opacity-50">
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""}/> Refresh
+          </button>
+          <button onClick={exportCsv} disabled={!trend.length}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#071A32] px-3 py-2.5 text-xs font-semibold text-white disabled:opacity-40">
+            <Download size={14}/> Export CSV
+          </button>
+        </div>
+      </div>
+
+      {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        {error}<p className="mt-1 text-xs">Check backend, MongoDB connection and admin login.</p>
+      </div>}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric title="COLLECTED REVENUE" value={loading ? "Loading…" : money(summary.revenue)} icon={IndianRupee} note="Paid orders + delivered COD"/>
+        <Metric title="TOTAL ORDERS" value={loading ? "…" : summary.totalOrders ?? 0} icon={ShoppingBag} note="Orders in selected period"/>
+        <Metric title="NEW CUSTOMERS" value={loading ? "…" : summary.newCustomers ?? 0} icon={Users} note="Registered in selected period"/>
+        <Metric title="AVERAGE ORDER VALUE" value={loading ? "…" : money(summary.averageOrderValue)} icon={TrendingUp} note="Average order total in period"/>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <Metric title="ALL CUSTOMERS" value={loading ? "…" : summary.totalCustomers ?? 0} icon={Users} note="Active customer accounts"/>
+        <Metric title="ACTIVE PRODUCTS" value={loading ? "…" : summary.totalProducts ?? 0} icon={Package} note="Active catalogue products"/>
+        <Metric title="LOW STOCK" value={loading ? "…" : summary.lowStockProducts ?? 0} icon={AlertTriangle} note="Products with stock of 5 or less"/>
+      </div>
+
+      <section className="rounded-xl border border-[#ECE7DE] bg-white p-5 md:p-6">
+        <div className="flex items-center gap-2">
+          <BarChart3 size={18} className="text-[#A17D50]"/>
+          <div>
+            <h2 className="font-serif text-xl text-[#071A32]">Sales trend</h2>
+            <p className="mt-1 text-xs text-[#969087]">Collected revenue grouped by date or month.</p>
+          </div>
+        </div>
+        {trend.length ? <>
+          <div className="mt-8 flex h-56 items-end gap-1 border-b border-l border-[#EEE9E0] px-2">
+            {trend.map(item => <div key={item.date} title={`${item.date}: ${money(item.revenue)} · ${item.orders} orders`}
+              className="group flex h-full min-w-0 flex-1 items-end">
+              <div style={{ height: `${Math.max(2, Number(item.revenue || 0) / maxRevenue * 100)}%` }}
+                className="w-full rounded-t-sm bg-[#D9BD91] transition-colors group-hover:bg-[#071A32]"/>
+            </div>)}
+          </div>
+          <div className="mt-3 flex justify-between gap-2 text-[10px] text-[#969087]">
+            <span>{trend[0]?.date}</span><span>{trend[trend.length - 1]?.date}</span>
+          </div>
+        </> : <div className="mt-6 rounded-lg bg-[#FAF9F6] p-10 text-center text-sm text-[#969087]">
+          {loading ? "Loading sales trend…" : "No collected sales in this period."}
+        </div>}
+      </section>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <section className="rounded-xl border border-[#ECE7DE] bg-white p-5">
+          <h2 className="font-serif text-xl text-[#071A32]">Order status</h2>
+          <p className="mt-1 text-xs text-[#969087]">Orders created during selected period.</p>
+          <div className="mt-5 space-y-4">
+            {(data?.orderStatuses || []).map(item => <div key={item.status}>
+              <div className="mb-1 flex justify-between text-xs">
+                <span className="text-[#55534E]">{label(item.status)}</span><strong>{item.count}</strong>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-[#F1EEE8]">
+                <div className="h-full rounded-full bg-[#D9BD91]" style={{ width: `${totalStatusOrders ? item.count / totalStatusOrders * 100 : 0}%` }}/>
+              </div>
+            </div>)}
+            {!loading && !totalStatusOrders && <p className="text-sm text-[#969087]">No orders in this period.</p>}
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-[#ECE7DE] bg-white p-5">
+          <h2 className="font-serif text-xl text-[#071A32]">Payment status</h2>
+          <p className="mt-1 text-xs text-[#969087]">Payment records in selected period.</p>
+          <div className="mt-5 space-y-4">
+            {(data?.paymentStatuses || []).map(item => <div key={item.status}>
+              <div className="mb-1 flex justify-between text-xs">
+                <span className="text-[#55534E]">{label(item.status)}</span><strong>{item.count}</strong>
+              </div>
+              <div className="h-2 overflow-hidden rounded-full bg-[#F1EEE8]">
+                <div className="h-full rounded-full bg-[#071A32]" style={{ width: `${totalPayments ? item.count / totalPayments * 100 : 0}%` }}/>
+              </div>
+            </div>)}
+            {!loading && !totalPayments && <p className="text-sm text-[#969087]">No payment records in this period.</p>}
+          </div>
+        </section>
+      </div>
+
+      <section className="overflow-hidden rounded-xl border border-[#ECE7DE] bg-white">
+        <div className="border-b border-[#F0ECE5] px-5 py-5">
+          <h2 className="font-serif text-xl text-[#071A32]">Top-selling products</h2>
+          <p className="mt-1 text-xs text-[#969087]">Ranked by units sold from collected orders.</p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[520px] text-left text-xs">
+            <thead className="bg-[#FAF9F6] text-[10px] tracking-wider text-[#89847B]">
+              <tr><th className="px-5 py-3">PRODUCT</th><th className="px-5 py-3">UNITS SOLD</th><th className="px-5 py-3">ITEM REVENUE</th></tr>
+            </thead>
+            <tbody>
+              {(data?.topProducts || []).map((item, index) => <tr key={item.id || `${item.name}-${index}`} className="border-t border-[#F1EEE8]">
+                <td className="px-5 py-4 font-medium text-[#071A32]">{item.name}</td>
+                <td className="px-5 py-4">{item.quantity}</td>
+                <td className="px-5 py-4 font-semibold">{money(item.revenue)}</td>
+              </tr>)}
+              {!loading && !(data?.topProducts || []).length && <tr><td colSpan="3" className="px-5 py-9 text-center text-[#969087]">No product sales found in this period.</td></tr>}
+              {loading && <tr><td colSpan="3" className="px-5 py-9 text-center text-[#969087]">Loading product performance…</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p className="text-[11px] text-[#969087]">
+        Updated from live database records. Revenue counts paid orders and delivered COD orders; visitor conversion analytics are not included because website traffic tracking is not connected.
+      </p>
+    </div>
+  );
+}
+
+========== FILE: \frontend\src\admin\pages\AdminDashboard.jsx ==========
+import { useEffect, useState } from "react";
+import {
+  IndianRupee, ShoppingBag, Users, Package,
+  RefreshCw, AlertTriangle, ArrowUpRight
+} from "lucide-react";
+import { api } from "../../lib/api";
+
+const money = value => new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", maximumFractionDigits: 0
+}).format(Number(value || 0));
+
+const dateLabel = value => value
+  ? new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
+  : "—";
+
+export default function AdminDashboard() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  async function loadDashboard() {
+    try {
+      setError("");
+      setLoading(true);
+      const result = await api.dashboard();
+      setData(result);
+    } catch (err) {
+      setError(err.message || "Dashboard data could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { loadDashboard(); }, []);
+
+  const stats = data?.stats;
+  const cards = [
+    { label: "COLLECTED REVENUE", value: money(stats?.totalRevenue), icon: IndianRupee },
+    { label: "TOTAL ORDERS", value: stats?.totalOrders ?? "—", icon: ShoppingBag },
+    { label: "CUSTOMERS", value: stats?.totalCustomers ?? "—", icon: Users },
+    { label: "ACTIVE PRODUCTS", value: stats?.totalProducts ?? "—", icon: Package }
+  ];
+
+  const months = data?.monthlyRevenue || [];
+  const maxRevenue = Math.max(...months.map(item => item.revenue), 1);
+
+  return (
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-[#A17D50]">STORE OVERVIEW</p>
+          <h1 className="font-serif text-3xl text-[#071A32] md:text-[34px]">Dashboard</h1>
+          <p className="mt-2 text-sm text-[#8A877F]">Live store performance from your database.</p>
+        </div>
+        <button onClick={loadDashboard} disabled={loading}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#DED8CE] bg-white px-4 py-2.5 text-xs font-semibold text-[#071A32] hover:bg-[#F7F3EC] disabled:opacity-50">
+          <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+          Refresh data
+        </button>
+      </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          {error}
+          <p className="mt-1 text-xs">Check that the backend and MongoDB are running and that you are logged in as an admin.</p>
+        </div>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map(({ label, value, icon: Icon }) => (
+          <div key={label} className="rounded-xl border border-[#ECE7DE] bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] font-semibold tracking-[0.13em] text-[#8A877F]">{label}</p>
+              <span className="rounded-lg bg-[#F7F3EC] p-2 text-[#A17D50]"><Icon size={18} /></span>
+            </div>
+            <h2 className="mt-5 font-serif text-[28px] text-[#071A32]">
+              {loading ? "Loading…" : value}
+            </h2>
+            <p className="mt-2 text-xs text-[#A09A90]">Live database figure</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[1.65fr_1fr]">
+        <section className="rounded-xl border border-[#ECE7DE] bg-white p-5 md:p-6">
+          <h2 className="font-serif text-xl text-[#071A32]">Collected Revenue</h2>
+          <p className="mt-1 text-xs text-[#969087]">Monthly revenue from paid and delivered COD orders</p>
+          {months.length ? (
+            <>
+              <div className="mt-7 flex h-[210px] items-end gap-2 border-b border-l border-[#EEE9E0] px-3 pt-4">
+                {months.map(item => (
+                  <div key={item.month} className="group flex h-full min-w-0 flex-1 items-end" title={`${item.month}: ${money(item.revenue)}`}>
+                    <div style={{ height: `${Math.max((item.revenue / maxRevenue) * 100, 2)}%` }}
+                      className="w-full rounded-t-sm bg-[#D9BD91] transition-colors group-hover:bg-[#071A32]" />
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-3 text-[10px] text-[#A09A90]">
+                {months.map(item => <span key={item.month}>{item.month}</span>)}
+              </div>
+            </>
+          ) : (
+            <div className="mt-7 flex h-[210px] items-center justify-center rounded-lg bg-[#FAF9F6] text-sm text-[#969087]">
+              {loading ? "Loading revenue…" : "No collected revenue records yet."}
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-xl border border-[#ECE7DE] bg-[#071A32] p-6 text-white">
+          <p className="text-[10px] tracking-[0.2em] text-[#D9BD91]">INVENTORY SNAPSHOT</p>
+          <h2 className="mt-3 font-serif text-2xl">Store inventory</h2>
+          <div className="mt-7 space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <span className="text-sm text-white/65">Active products</span>
+              <strong>{loading ? "…" : stats?.totalProducts ?? 0}</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-sm text-white/65"><AlertTriangle size={15} /> Low stock (5 or less)</span>
+              <strong>{loading ? "…" : stats?.lowStockProducts ?? 0}</strong>
+            </div>
+          </div>
+          <p className="mt-7 border-t border-white/10 pt-4 text-[10px] text-white/45">Figures are calculated from active product records.</p>
+        </section>
+      </div>
+
+      <section className="overflow-hidden rounded-xl border border-[#ECE7DE] bg-white">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0ECE5] px-5 py-5 md:px-6">
+          <div>
+            <h2 className="font-serif text-xl text-[#071A32]">Recent Orders</h2>
+            <p className="mt-1 text-xs text-[#969087]">Latest orders stored in MongoDB</p>
+          </div>
+          <a href="/admin/orders" className="inline-flex items-center gap-1 text-xs font-semibold text-[#A17D50] hover:text-[#071A32]">
+            View all orders <ArrowUpRight size={14} />
+          </a>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[700px] text-left">
+            <thead className="bg-[#FAF9F6] text-[10px] tracking-wider text-[#89847B]">
+              <tr>{["ORDER ID", "CUSTOMER", "PRODUCT", "DATE", "AMOUNT", "STATUS"].map(h => <th key={h} className="px-5 py-3 font-semibold">{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {!loading && (data?.recentOrders || []).length === 0 && (
+                <tr><td colSpan="6" className="px-5 py-10 text-center text-sm text-[#969087]">No orders found in the database.</td></tr>
+              )}
+              {(data?.recentOrders || []).map(order => (
+                <tr key={order.id} className="border-t border-[#F1EEE8] text-xs">
+                  <td className="px-5 py-4 font-semibold text-[#071A32]">{order.orderNumber}</td>
+                  <td className="px-5 py-4 text-[#4D5156]">{order.customer}</td>
+                  <td className="px-5 py-4 text-[#77736B]">{order.product}</td>
+                  <td className="px-5 py-4 text-[#77736B]">{dateLabel(order.date)}</td>
+                  <td className="px-5 py-4 font-semibold text-[#071A32]">{money(order.amount)}</td>
+                  <td className="px-5 py-4">
+                    <span className="rounded-full bg-[#F7F0E5] px-2.5 py-1 text-[10px] text-[#96713E]">{order.status}</span>
+                  </td>
+                </tr>
+              ))}
+              {loading && <tr><td colSpan="6" className="px-5 py-8 text-center text-sm text-[#969087]">Loading orders…</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p className="text-xs text-[#969087]">Conversion rate: Not tracked — visitor and session analytics are not connected.</p>
+    </div>
+  );
+}
+
+========== FILE: \frontend\src\admin\pages\AdminLogin.jsx ==========
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { LockKeyhole, Mail, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { api, setToken } from "../../lib/api";
+
+export default function AdminLogin() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const result = await api.adminLogin({ email, password });
+      if (!result.token || result.user?.role !== "admin") {
+        throw new Error("This account does not have administrator access.");
+      }
+      setToken(result.token);
+      navigate("/admin", { replace: true });
+    } catch (err) {
+      setError(err.message || "Unable to sign in.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[#071A32] px-4 py-10">
+      <div className="w-full max-w-md">
+        <div className="mb-8 text-center">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#D9BD91]/40 bg-white/5 text-[#D9BD91]">
+            <ShieldCheck size={30} />
+          </div>
+          <p className="text-xs tracking-[0.35em] text-[#D9BD91]">LAKHNAVI LIBAAS</p>
+          <h1 className="mt-3 font-serif text-3xl text-white">Admin Portal</h1>
+          <p className="mt-2 text-sm text-white/55">Sign in to manage your store</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="rounded-2xl border border-white/10 bg-white p-7 shadow-2xl sm:p-9">
+          <h2 className="mb-1 text-xl font-semibold text-[#071A32]">Administrator Login</h2>
+          <p className="mb-7 text-sm text-[#8A877F]">Use your registered admin credentials.</p>
+
+          <label className="mb-2 block text-xs font-semibold text-[#343A40]">EMAIL ADDRESS</label>
+          <div className="mb-5 flex items-center gap-3 rounded-lg border border-[#EAE5DC] px-3">
+            <Mail size={17} className="text-[#9A958B]" />
+            <input
+              type="email"
+              required
+              autoComplete="username"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="admin@example.com"
+              className="w-full bg-transparent py-3.5 text-sm text-[#071A32] outline-none"
+            />
+          </div>
+
+          <label className="mb-2 block text-xs font-semibold text-[#343A40]">PASSWORD</label>
+          <div className="mb-5 flex items-center gap-3 rounded-lg border border-[#EAE5DC] px-3">
+            <LockKeyhole size={17} className="text-[#9A958B]" />
+            <input
+              type={showPassword ? "text" : "password"}
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="w-full bg-transparent py-3.5 text-sm text-[#071A32] outline-none"
+            />
+            <button type="button" onClick={() => setShowPassword(v => !v)} className="text-[#8A877F]" aria-label="Toggle password visibility">
+              {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
+          </div>
+
+          {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</p>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-lg bg-[#071A32] py-3.5 text-sm font-semibold tracking-wide text-white transition hover:bg-[#102B4C] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? "Signing in..." : "Sign In Securely"}
+          </button>
+          <p className="mt-5 text-center text-[11px] text-[#9A958B]">Restricted access · Authorized administrators only</p>
+        </form>
+        <p className="mt-6 text-center text-xs text-white/40">© {new Date().getFullYear()} Lakhnavi Libaas</p>
+      </div>
+    </main>
+  );
+}
+
+========== FILE: \frontend\src\admin\pages\AdminModulePage.jsx ==========
+import { useMemo, useState } from "react"
+import { useParams } from "react-router-dom"
+import { Search, Plus, Pencil, Trash2, X, Save } from "lucide-react"
+import { moduleConfig } from "../data/modules"
+import { useStoreData } from "../../context/StoreDataContext"
+
+const emptyProduct = {
+  name: "",
+  category: "Chikankari",
+  price: "",
+  oldPrice: "",
+  image: "",
+  tag: "New Arrival",
+  stock: "0",
+  status: "Active"
+}
+
+const money = value => "₹" + Number(value || 0).toLocaleString("en-IN")
+
+export default function AdminModulePage() {
+  const { section } = useParams()
+  const config = moduleConfig[section]
+  const { products, addProduct, updateProduct, deleteProduct, orders, updateOrderStatus } = useStoreData()
+  const [search, setSearch] = useState("")
+  const [modal, setModal] = useState(false)
+  const [editingId, setEditingId] = useState(null)
+  const [form, setForm] = useState(emptyProduct)
+
+  const filteredProducts = useMemo(() =>
+    products.filter(p =>
+      [p.name, p.category, p.tag].join(" ").toLowerCase().includes(search.toLowerCase())
+    ), [products, search])
+
+  if (!config) {
+    return <div className="rounded-xl border bg-white p-10 text-center">Page not found</div>
+  }
+
+  function openAdd() {
+    setEditingId(null)
+    setForm(emptyProduct)
+    setModal(true)
+  }
+
+  function openEdit(product) {
+    setEditingId(product.id)
+    setForm({
+      ...emptyProduct,
+      ...product,
+      price: String(product.price ?? ""),
+      oldPrice: String(product.oldPrice ?? ""),
+      stock: String(product.stock ?? "0")
+    })
+    setModal(true)
+  }
+
+  function submitProduct(event) {
+    event.preventDefault()
+    if (!form.name.trim() || !form.price || Number(form.price) <= 0) {
+      window.alert("Product name aur valid price required hai.")
+      return
+    }
+
+    const payload = {
+      ...form,
+      name: form.name.trim(),
+      price: Number(form.price),
+      oldPrice: form.oldPrice ? Number(form.oldPrice) : null,
+      stock: Math.max(0, Number(form.stock) || 0)
+    }
+
+    if (editingId !== null) updateProduct(editingId, payload)
+    else addProduct(payload)
+
+    setModal(false)
+    setForm(emptyProduct)
+  }
+
+  if (section === "products") {
+    return (
+      <div className="space-y-7">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-[#A17D50]">STORE MANAGEMENT</p>
+            <h1 className="font-serif text-3xl text-[#071A32]">Products</h1>
+            <p className="mt-2 text-sm text-[#8A877F]">Manage products shown on your customer website.</p>
+          </div>
+          <button onClick={openAdd} className="flex items-center gap-2 rounded-lg bg-[#071A32] px-4 py-3 text-xs font-semibold text-white">
+            <Plus size={15}/> Add Product
+          </button>
+        </div>
+
+        <div className="rounded-xl border border-[#ECE7DE] bg-white p-4">
+          <div className="mb-5 flex items-center gap-3">
+            <Search size={17} className="text-[#8A877F]"/>
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search products..." className="w-full bg-transparent py-2 text-sm outline-none"/>
+            <span className="whitespace-nowrap text-xs text-[#8A877F]">{filteredProducts.length} products</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-xs">
+              <thead className="bg-[#FAF9F6] text-[10px] tracking-wider text-[#89847B]">
+                <tr>{["PRODUCT","CATEGORY","PRICE","STOCK","STATUS","ACTIONS"].map(x => <th key={x} className="px-4 py-3">{x}</th>)}</tr>
+              </thead>
+              <tbody>
+                {filteredProducts.map(product => (
+                  <tr key={product.id} className="border-t border-[#F1EEE8]">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        {product.image && <img src={product.image} alt="" className="h-12 w-10 rounded object-cover"/>}
+                        <span className="font-medium text-[#071A32]">{product.name}</span>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">{product.category}</td>
+                    <td className="px-4 py-3 font-semibold">{money(product.price)}</td>
+                    <td className="px-4 py-3">{product.stock ?? "—"}</td>
+                    <td className="px-4 py-3">{product.status || "Active"}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-3">
+                        <button title="Edit" onClick={() => openEdit(product)}><Pencil size={15}/></button>
+                        <button title="Delete" onClick={() => {
+                          if (window.confirm(`Delete ${product.name}?`)) deleteProduct(product.id)
+                        }} className="text-red-600"><Trash2 size={15}/></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {!filteredProducts.length && <tr><td colSpan="6" className="p-8 text-center text-[#89847B]">No products found.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {modal && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
+            <form onSubmit={submitProduct} className="max-h-[90vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-xl bg-white p-6 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-2xl text-[#071A32]">{editingId !== null ? "Edit Product" : "Add Product"}</h2>
+                <button type="button" onClick={() => setModal(false)}><X size={20}/></button>
+              </div>
+              <label className="block text-xs">Product name<input required value={form.name} onChange={e => setForm({...form,name:e.target.value})} className="mt-1 w-full rounded border p-3"/></label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs">Category<select value={form.category} onChange={e => setForm({...form,category:e.target.value})} className="mt-1 w-full rounded border bg-white p-3">{["Chikankari","Sarees","Anarkali","Festive","Accessories"].map(x=><option key={x}>{x}</option>)}</select></label>
+                <label className="text-xs">Tag<select value={form.tag} onChange={e => setForm({...form,tag:e.target.value})} className="mt-1 w-full rounded border bg-white p-3">{["New Arrival","Bestseller","Last Pieces","Regular"].map(x=><option key={x}>{x}</option>)}</select></label>
+                <label className="text-xs">Price (₹)<input required type="number" min="1" value={form.price} onChange={e => setForm({...form,price:e.target.value})} className="mt-1 w-full rounded border p-3"/></label>
+                <label className="text-xs">Old price (₹)<input type="number" min="0" value={form.oldPrice} onChange={e => setForm({...form,oldPrice:e.target.value})} className="mt-1 w-full rounded border p-3"/></label>
+                <label className="text-xs">Stock<input type="number" min="0" value={form.stock} onChange={e => setForm({...form,stock:e.target.value})} className="mt-1 w-full rounded border p-3"/></label>
+                <label className="text-xs">Status<select value={form.status} onChange={e => setForm({...form,status:e.target.value})} className="mt-1 w-full rounded border bg-white p-3"><option>Active</option><option>Draft</option><option>Archived</option></select></label>
+              </div>
+              <label className="block text-xs">Product image URL<input value={form.image} onChange={e => setForm({...form,image:e.target.value})} placeholder="https://..." className="mt-1 w-full rounded border p-3"/></label>
+              <div className="flex justify-end gap-3 pt-2">
+                <button type="button" onClick={() => setModal(false)} className="border px-5 py-3 text-xs">Cancel</button>
+                <button type="submit" className="flex items-center gap-2 bg-[#071A32] px-5 py-3 text-xs text-white"><Save size={15}/> Save Product</button>
+              </div>
+            </form>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  if (section === "orders") {
+    return (
+      <div className="space-y-6">
+        <div><h1 className="font-serif text-3xl text-[#071A32]">Orders</h1><p className="mt-2 text-sm text-[#8A877F]">Customer orders saved in this browser.</p></div>
+        <div className="overflow-x-auto rounded-xl border bg-white p-4">
+          <table className="w-full min-w-[700px] text-left text-xs">
+            <thead><tr>{["ORDER","CUSTOMER","DATE","TOTAL","STATUS","UPDATE"].map(x=><th key={x} className="p-3">{x}</th>)}</tr></thead>
+            <tbody>{orders.map(order=><tr key={order.id} className="border-t">
+              <td className="p-3 font-semibold">{order.id}</td>
+              <td className="p-3">{order.customer?.name || "Customer"}</td>
+              <td className="p-3">{new Date(order.createdAt).toLocaleDateString("en-IN")}</td>
+              <td className="p-3">{money(order.total)}</td>
+              <td className="p-3">{order.status}</td>
+              <td className="p-3"><select value={order.status || "Pending"} onChange={e=>updateOrderStatus(order.id,e.target.value)} className="rounded border bg-white p-2"><option>Pending</option><option>Processing</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></td>
+            </tr>)}
+            {!orders.length && <tr><td colSpan="6" className="p-8 text-center text-gray-500">Abhi koi customer order nahi hai.</td></tr>}</tbody>
+          </table>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-7">
+      <div>
+        <p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-[#A17D50]">STORE MANAGEMENT</p>
+        <h1 className="font-serif text-3xl text-[#071A32]">{config.title}</h1>
+        <p className="mt-2 text-sm text-[#8A877F]">{config.description}</p>
+      </div>
+      <div className="rounded-xl border border-[#ECE7DE] bg-white p-6 text-sm text-[#77736B]">
+        This section will be connected in the next frontend implementation phase.
+      </div>
+    </div>
+  )
+}
+
+========== FILE: \frontend\src\admin\pages\AdminReports.jsx ==========
+import { useCallback, useEffect, useState } from "react";
+import { RefreshCw, Download, Search, IndianRupee, ShoppingBag, TrendingUp, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { api } from "../../lib/api";
+
+const money = n => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(n || 0));
+const nice = s => String(s || "unknown").replace(/([A-Z])/g, " $1").replace(/^\w/, c => c.toUpperCase());
+const dateText = d => d ? new Date(d).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
+
+function Metric({ title, value, note, Icon }) {
+  return <div className="rounded-xl border border-[#ECE7DE] bg-white p-5 shadow-sm">
+    <div className="flex items-center justify-between"><p className="text-[10px] font-semibold tracking-[0.13em] text-[#8A877F]">{title}</p><span className="rounded-lg bg-[#F7F3EC] p-2 text-[#A17D50]"><Icon size={18}/></span></div>
+    <p className="mt-5 font-serif text-2xl text-[#071A32]">{value}</p><p className="mt-2 text-xs text-[#A09A90]">{note}</p>
+  </div>;
+}
+function csvDownload(rows) {
+  const csv = rows.map(row => row.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = "lakhnavi-libaas-reports.csv";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+export default function AdminReports() {
+  const [filters, setFilters] = useState({ search: "", from: "", to: "", status: "all", paymentStatus: "all" });
+  const [applied, setApplied] = useState({ search: "", from: "", to: "", status: "all", paymentStatus: "all" });
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async (p, f) => {
+    setLoading(true); setError("");
+    try {
+      const result = await api.reports({ ...f, page: p, limit: 20 });
+      setData(result); setPage(result.pagination?.page || p);
+    } catch (e) { setError(e.message || "Could not load reports."); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { load(1, applied); }, [applied, load]);
+
+  const orders = data?.orders || [];
+  const summary = data?.summary || {};
+  const pagination = data?.pagination || { page: 1, pages: 1, total: 0 };
+
+  function apply(e) {
+    e.preventDefault();
+    if (filters.from && filters.to && filters.from > filters.to) { setError("From date cannot be after To date."); return; }
+    setPage(1); setApplied({ ...filters });
+  }
+  function reset() {
+    const clean = { search: "", from: "", to: "", status: "all", paymentStatus: "all" };
+    setFilters(clean); setPage(1); setApplied(clean);
+  }
+  function exportCsv() {
+    csvDownload([
+      ["Order", "Customer", "Email", "Phone", "Created", "Items", "Subtotal", "Shipping", "Discount", "Total", "Method", "Payment Status", "Order Status", "Products"],
+      ...orders.map(o => [o.orderNumber, o.customer, o.email, o.phone, dateText(o.createdAt), o.items, o.subtotal, o.shipping, o.discount, o.total, o.paymentMethod, o.paymentStatus, o.orderStatus, (o.productNames || []).join(" | ")])
+    ]);
+  }
+
+  return <div className="space-y-7">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div><p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-[#A17D50]">STORE PERFORMANCE</p><h1 className="font-serif text-3xl text-[#071A32] md:text-[34px]">Reports</h1><p className="mt-2 text-sm text-[#8A877F]">Live order and sales reports from MongoDB.</p></div>
+      <div className="flex gap-2">
+        <button onClick={() => load(page, applied)} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-[#DED8CE] bg-white px-3 py-2.5 text-xs font-semibold disabled:opacity-50"><RefreshCw size={14} className={loading ? "animate-spin" : ""}/> Refresh</button>
+        <button onClick={exportCsv} disabled={!orders.length} className="inline-flex items-center gap-2 rounded-lg bg-[#071A32] px-3 py-2.5 text-xs font-semibold text-white disabled:opacity-40"><Download size={14}/> Export CSV</button>
+      </div>
+    </div>
+    {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</div>}
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <Metric title="TOTAL ORDERS" value={loading ? "…" : summary.totalOrders ?? 0} note="Matching selected filters" Icon={ShoppingBag}/>
+      <Metric title="GROSS SALES" value={loading ? "…" : money(summary.grossSales)} note="All matching order totals" Icon={IndianRupee}/>
+      <Metric title="COLLECTED REVENUE" value={loading ? "…" : money(summary.collectedRevenue)} note="Paid + delivered COD orders" Icon={TrendingUp}/>
+      <Metric title="AVERAGE ORDER VALUE" value={loading ? "…" : money(summary.averageOrderValue)} note="Average order total" Icon={IndianRupee}/>
+    </div>
+
+    <form onSubmit={apply} className="rounded-xl border border-[#ECE7DE] bg-white p-5">
+      <div className="mb-4 flex items-center gap-2"><Search size={17} className="text-[#A17D50]"/><h2 className="font-serif text-xl text-[#071A32]">Filter reports</h2></div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <label className="text-xs text-[#77736B]">Search order/customer<input value={filters.search} onChange={e=>setFilters({...filters,search:e.target.value})} placeholder="Order no., name, email, phone" className="mt-1 w-full rounded-lg border border-[#DED8CE] px-3 py-2.5 text-sm"/></label>
+        <label className="text-xs text-[#77736B]">From<input type="date" value={filters.from} onChange={e=>setFilters({...filters,from:e.target.value})} className="mt-1 w-full rounded-lg border border-[#DED8CE] px-3 py-2.5 text-sm"/></label>
+        <label className="text-xs text-[#77736B]">To<input type="date" value={filters.to} onChange={e=>setFilters({...filters,to:e.target.value})} className="mt-1 w-full rounded-lg border border-[#DED8CE] px-3 py-2.5 text-sm"/></label>
+        <label className="text-xs text-[#77736B]">Order status<select value={filters.status} onChange={e=>setFilters({...filters,status:e.target.value})} className="mt-1 w-full rounded-lg border border-[#DED8CE] bg-white px-3 py-2.5 text-sm"><option value="all">All statuses</option>{["placed","confirmed","processing","shipped","delivered","cancelled","returned"].map(x=><option key={x} value={x}>{nice(x)}</option>)}</select></label>
+        <label className="text-xs text-[#77736B]">Payment status<select value={filters.paymentStatus} onChange={e=>setFilters({...filters,paymentStatus:e.target.value})} className="mt-1 w-full rounded-lg border border-[#DED8CE] bg-white px-3 py-2.5 text-sm"><option value="all">All payments</option>{["pending","paid","failed","refunded"].map(x=><option key={x} value={x}>{nice(x)}</option>)}</select></label>
+      </div>
+      <div className="mt-4 flex gap-2"><button type="submit" className="rounded-lg bg-[#071A32] px-5 py-2.5 text-xs font-semibold text-white">Apply filters</button><button type="button" onClick={reset} className="inline-flex items-center gap-2 rounded-lg border border-[#DED8CE] px-4 py-2.5 text-xs"><X size={14}/> Reset</button></div>
+    </form>
+
+    <section className="overflow-hidden rounded-xl border border-[#ECE7DE] bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0ECE5] px-5 py-4"><div><h2 className="font-serif text-xl text-[#071A32]">Order report</h2><p className="mt-1 text-xs text-[#969087]">{pagination.total || 0} records · Page {pagination.page || 1} of {pagination.pages || 1}</p></div><span className="text-xs text-[#969087]">Collected orders: {summary.collectedOrders || 0}</span></div>
+      <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-xs">
+        <thead className="bg-[#FAF9F6] text-[10px] tracking-wider text-[#89847B]"><tr>{["ORDER","CUSTOMER","DATE","ITEMS","TOTAL","METHOD","PAYMENT","ORDER STATUS"].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead>
+        <tbody>
+          {orders.map(o=><tr key={o.id} className="border-t border-[#F1EEE8] align-top">
+            <td className="px-4 py-4 font-semibold text-[#071A32]">{o.orderNumber || String(o.id).slice(-8)}</td>
+            <td className="px-4 py-4"><p className="font-medium">{o.customer}</p><p className="mt-1 text-[10px] text-[#969087]">{o.email || o.phone || "—"}</p></td>
+            <td className="whitespace-nowrap px-4 py-4">{dateText(o.createdAt)}</td><td className="px-4 py-4">{o.items}</td><td className="px-4 py-4 font-semibold">{money(o.total)}</td><td className="px-4 py-4 uppercase">{o.paymentMethod || "—"}</td><td className="px-4 py-4">{nice(o.paymentStatus)}</td><td className="px-4 py-4">{nice(o.orderStatus)}</td>
+          </tr>)}
+          {!loading && !orders.length && <tr><td colSpan="8" className="px-5 py-12 text-center text-sm text-[#969087]">No MongoDB orders match these filters.</td></tr>}
+          {loading && <tr><td colSpan="8" className="px-5 py-12 text-center text-sm text-[#969087]">Loading reports…</td></tr>}
+        </tbody>
+      </table></div>
+      <div className="flex items-center justify-between border-t border-[#F0ECE5] px-5 py-4"><p className="text-xs text-[#969087]">Showing {orders.length} records on this page</p><div className="flex gap-2">
+        <button onClick={()=>load(Math.max(1,page-1),applied)} disabled={loading || page<=1} className="inline-flex items-center gap-1 rounded-lg border border-[#DED8CE] px-3 py-2 text-xs disabled:opacity-40"><ChevronLeft size={14}/> Previous</button>
+        <button onClick={()=>load(Math.min(pagination.pages||1,page+1),applied)} disabled={loading || page>=(pagination.pages||1)} className="inline-flex items-center gap-1 rounded-lg border border-[#DED8CE] px-3 py-2 text-xs disabled:opacity-40">Next <ChevronRight size={14}/></button>
+      </div></div>
+    </section>
+    <section className="rounded-xl border border-[#ECE7DE] bg-white p-5"><h2 className="font-serif text-xl text-[#071A32]">Order status breakdown</h2><div className="mt-4 flex flex-wrap gap-2">{(data?.orderStatuses||[]).map(x=><span key={x.status} className="rounded-lg bg-[#F7F3EC] px-3 py-2 text-xs">{nice(x.status)}: <strong>{x.count}</strong></span>)}{!data?.orderStatuses?.length && <p className="text-sm text-[#969087]">No status data.</p>}</div></section>
+    <p className="text-[11px] text-[#969087]">Source: MongoDB Order collection. CSV exports the currently displayed page. Collected revenue counts paid orders and COD orders marked delivered; gross sales includes all matching order totals.</p>
+  </div>;
+}
+
+========== FILE: \frontend\src\admin\pages\Products.jsx ==========
+export { default } from "./AdminModulePage"
+
+========== FILE: \frontend\src\App.jsx ==========
+import { useEffect } from "react"
+import { Routes, Route, useLocation } from "react-router-dom"
+import MainLayout from "./layouts/MainLayout"
+import Home from "./pages/Home"
+import Shop from "./pages/Shop"
+import ProductDetails from "./pages/ProductDetails"
+import Cart from "./pages/Cart"
+import Checkout from "./pages/Checkout"
+import OrderSuccess from "./pages/OrderSuccess"
+import Wishlist from "./pages/Wishlist"
+import About from "./pages/About"
+import Auth from "./pages/Auth"
+import Offers from "./pages/Offers"
+import Contact from "./pages/Contact"
+import { CartProvider } from "./context/CartContext"
+import { AccountProvider } from "./context/AccountContext"
+import { WishlistProvider } from "./context/WishlistContext"
+import { StoreDataProvider } from "./context/StoreDataContext"
+import AdminLayout from "./admin/layouts/AdminLayout"
+import AdminDashboard from "./admin/pages/AdminDashboard"
+import AdminAnalytics from "./admin/pages/AdminAnalytics"
+import AdminReports from "./admin/pages/AdminReports"
+import AdminModulePage from "./admin/pages/AdminModulePage"
+import AdminLogin from "./admin/pages/AdminLogin"
+
+import Terms from "./pages/footer-pages/Terms"
+import ShippingPolicy from "./pages/footer-pages/ShippingPolicy"
+import ReturnPolicy from "./pages/footer-pages/ReturnPolicy"
+import CancellationPolicy from "./pages/footer-pages/CancellationPolicy"
+import PrivacyPolicy from "./pages/footer-pages/PrivacyPolicy"
+import FAQ from "./pages/footer-pages/FAQ"
+import Authenticity from "./pages/footer-pages/Authenticity"
+import Careers from "./pages/footer-pages/Careers"
+import TrackOrder from "./pages/footer-pages/TrackOrder"
+import PaymentSecurity from "./pages/footer-pages/PaymentSecurity"
+import Sitemap from "./pages/footer-pages/Sitemap"
+import Blogs from "./pages/footer-pages/Blogs"
+import OurCraft from "./pages/footer-pages/OurCraft"
+import Testimonials from "./pages/footer-pages/Testimonials"
+import OurHeritage from "./pages/footer-pages/OurHeritage"
+import Sustainability from "./pages/footer-pages/Sustainability"
+import SizeGuide from "./pages/footer-pages/SizeGuide"
+import GrievanceRedressal from "./pages/footer-pages/GrievanceRedressal"
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant"
+    })
+  }, [pathname])
+
+  return null
+}
+
+import AccountLayout from "./pages/account/AccountLayout"
+import Dashboard from "./pages/account/Dashboard"
+import EditProfile from "./pages/account/EditProfile"
+import AddressBook from "./pages/account/AddressBook"
+import MyOrders from "./pages/account/MyOrders"
+import OrderDetails from "./pages/account/OrderDetails"
+import AccountTrackOrder from "./pages/account/TrackOrder"
+import RaiseTicket from "./pages/account/RaiseTicket"
+import MyTickets from "./pages/account/MyTickets"
+import PrivacySecurity from "./pages/account/PrivacySecurity"
+function StorePages() {
+  return (
+    <MainLayout>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/chikankari" element={<Shop initialCategory="Chikankari" />} />
+        <Route path="/sarees" element={<Shop initialCategory="Sarees" />} />
+        <Route path="/festive" element={<Shop />} />
+        <Route path="/product/:id" element={<ProductDetails />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
+        <Route path="/order-success/:id" element={<OrderSuccess />} />
+        <Route path="/wishlist" element={<Wishlist />} />
+
+        <Route path="/login" element={<Auth mode="login" />} />
+        <Route path="/register" element={<Auth mode="register" />} />
+        <Route path="/forgot-password" element={<Auth mode="forgot" />} />
+
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/offers" element={<Offers />} />
+        <Route path="/new-arrivals" element={<Shop initialCollection="new-arrivals" />} />
+
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/shipping-policy" element={<ShippingPolicy />} />
+        <Route path="/return-policy" element={<ReturnPolicy />} />
+        <Route path="/cancellation-policy" element={<CancellationPolicy />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/faq" element={<FAQ />} />
+        <Route path="/authenticity" element={<Authenticity />} />
+        <Route path="/careers" element={<Careers />} />
+        <Route path="/track-order" element={<TrackOrder />} />
+        <Route path="/payment-security" element={<PaymentSecurity />} />
+        <Route path="/sitemap" element={<Sitemap />} />
+        <Route path="/blogs" element={<Blogs />} />
+        <Route path="/our-craft" element={<OurCraft />} />
+        <Route path="/testimonials" element={<Testimonials />} />
+        <Route path="/our-heritage" element={<OurHeritage />} />
+        <Route path="/sustainability" element={<Sustainability />} />
+        <Route path="/size-guide" element={<SizeGuide />} />
+        <Route path="/grievance-redressal" element={<GrievanceRedressal />} />
+
+        <Route path="/account" element={<AccountLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="profile" element={<EditProfile />} />
+          <Route path="addresses" element={<AddressBook />} />
+          <Route path="orders" element={<MyOrders />} />
+          <Route path="orders/:id" element={<OrderDetails />} />
+          <Route path="track-order" element={<AccountTrackOrder />} />
+          <Route path="raise-ticket" element={<RaiseTicket />} />
+          <Route path="tickets" element={<MyTickets />} />
+          <Route path="privacy" element={<PrivacySecurity />} />
+        </Route>
+        <Route path="*" element={<Home />} />
+      </Routes>
+    </MainLayout>
+  )
+}
+
+function App() {
+  return (
+    <StoreDataProvider>
+    <CartProvider>
+      <WishlistProvider>
+      <AccountProvider>
+        <ScrollToTop />
+        <Routes>
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="analytics" element={<AdminAnalytics />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path=":section" element={<AdminModulePage />} />
+          </Route>
+          <Route path="*" element={<StorePages />} />
+        </Routes>
+      </AccountProvider>
+      </WishlistProvider>
+    </CartProvider>
+    </StoreDataProvider>
+  )
+}
+
+export default App
+
+
+
+
+
+
+
+
+
+
+========== FILE: \frontend\src\components\home\CategoryShowcase.jsx ==========
+import { Link } from "react-router-dom"
+import { ArrowUpRight } from "lucide-react"
+import { categories } from "../../data/products"
+import SectionHeading from "../common/SectionHeading"
+
+export default function CategoryShowcase() {
+  return (
+    <section className="bg-brand-ivory px-5 py-20 md:px-10 md:py-28">
+      <SectionHeading
+        eyebrow="CURATED FOR YOU"
+        title="A World of Timeless Beauty"
+        description="Explore collections that celebrate the grace, detail and artistry of Indian craftsmanship."
+      />
+
+      <div className="mx-auto mt-14 grid max-w-[1400px] gap-5 md:grid-cols-3">
+        {categories.map((category, index) => (
+          <Link to={category.link} key={category.name} className="group">
+            <div className={`relative overflow-hidden bg-[#eee8df] ${index === 1 ? "md:mt-12" : ""}`}>
+              <img src={category.image} alt={category.name}
+                className="aspect-[3/4] w-full object-cover transition duration-700 group-hover:scale-105" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 flex w-full items-end justify-between p-6 text-white md:p-8">
+                <div>
+                  <p className="mb-2 text-[9px] tracking-[0.25em] text-white/80">{category.subtitle}</p>
+                  <h3 className="font-display text-4xl md:text-5xl">{category.name}</h3>
+                </div>
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/70 transition group-hover:bg-white group-hover:text-brand-dark">
+                  <ArrowUpRight size={18} />
+                </span>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+========== FILE: \frontend\src\components\home\FeaturedProducts.jsx ==========
+import { Link } from "react-router-dom"
+import { ArrowRight } from "lucide-react"
+import { products } from "../../data/products"
+import ProductCard from "../product/ProductCard"
+import SectionHeading from "../common/SectionHeading"
+
+export default function FeaturedProducts() {
+  return (
+    <section className="bg-[#f3efe8] px-5 py-20 md:px-10 md:py-28">
+      <div className="mx-auto max-w-[1400px]">
+        <SectionHeading
+          eyebrow="THE SIGNATURE EDIT"
+          title="Pieces to Treasure"
+          description="Thoughtfully selected pieces, made to become a part of your most beautiful moments."
+        />
+
+        <div className="mt-14 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
+          {products.map(product => <ProductCard key={product.id} product={product} />)}
+        </div>
+
+        <div className="mt-14 text-center">
+          <Link to="/shop"
+            className="inline-flex items-center gap-4 border-b border-brand-gold pb-2 text-[10px] tracking-[0.2em] transition hover:text-brand-gold">
+            EXPLORE ALL COLLECTIONS <ArrowRight size={15} />
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+========== FILE: \frontend\src\components\product\ProductCard.jsx ==========
+import { useState } from "react"
+import { Heart, ArrowUpRight, Eye, X, ShoppingBag } from "lucide-react"
+import { Link } from "react-router-dom"
+import { useWishlist } from "../../context/WishlistContext"
+import { useCart } from "../../context/CartContext"
+
+export default function ProductCard({ product }) {
+  const [quickView, setQuickView] = useState(false)
+  const [size, setSize] = useState("M")
+  const [added, setAdded] = useState(false)
+  const { toggleWishlist, isWishlisted } = useWishlist()
+  const { addToCart } = useCart()
+  const liked = isWishlisted(product.id)
+
+  function handleQuickAdd() {
+    addToCart(product, size)
+    setAdded(true)
+  }
+
+  return (
+    <>
+      <article className="group">
+        <div className="relative overflow-hidden bg-[#eee9e1]">
+          <Link to={`/product/${product.id}`}>
+            <img src={product.image} alt={product.name} loading="lazy" className="aspect-[3/4] w-full object-cover transition duration-700 ease-out group-hover:scale-[1.035]" />
+          </Link>
+
+          {product.tag && (
+            <span className="absolute left-3 top-3 bg-brand-ivory px-3 py-2 text-[8px] uppercase tracking-[0.15em]">
+              {product.tag}
+            </span>
+          )}
+
+          <button onClick={() => toggleWishlist(product)} aria-label={liked ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-brand-ivory/95 transition hover:bg-white">
+            <Heart size={17} className={liked ? "fill-brand-burgundy text-brand-burgundy" : ""} />
+          </button>
+
+          <button onClick={() => { setQuickView(true); setAdded(false) }} className="absolute bottom-0 left-0 flex w-full translate-y-full items-center justify-center gap-2 bg-brand-dark py-4 text-[9px] tracking-[0.2em] text-white transition duration-300 group-hover:translate-y-0">
+            <Eye size={14} /> QUICK VIEW
+          </button>
+        </div>
+
+        <div className="pt-4">
+          <p className="text-[9px] uppercase tracking-[0.18em] text-brand-gold">{product.category}</p>
+          <Link to={`/product/${product.id}`}>
+            <h3 className="mt-2 font-display text-xl leading-snug text-brand-dark">{product.name}</h3>
+          </Link>
+          <div className="mt-2 flex items-center gap-3 text-sm">
+            <span className="font-medium">₹{product.price.toLocaleString("en-IN")}</span>
+            {product.oldPrice && <span className="text-xs text-brand-muted line-through">₹{product.oldPrice.toLocaleString("en-IN")}</span>}
+          </div>
+        </div>
+      </article>
+
+      {quickView && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4" onClick={() => setQuickView(false)}>
+          <div className="relative grid w-full max-w-3xl overflow-hidden bg-brand-ivory md:grid-cols-2" onClick={event => event.stopPropagation()}>
+            <button onClick={() => setQuickView(false)} aria-label="Close quick view" className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-brand-ivory">
+              <X size={19} />
+            </button>
+            <img src={product.image} alt={product.name} className="h-full max-h-[65vh] w-full object-cover md:max-h-[560px]" />
+            <div className="flex flex-col justify-center p-6 md:p-9">
+              <p className="text-[9px] uppercase tracking-[0.2em] text-brand-gold">{product.category}</p>
+              <h2 className="mt-3 font-display text-3xl">{product.name}</h2>
+              <p className="mt-4 text-lg">₹{product.price.toLocaleString("en-IN")}</p>
+              <p className="mt-5 text-xs leading-6 text-brand-muted">A thoughtfully selected expression of Indian elegance.</p>
+
+              <p className="mt-7 text-[9px] uppercase tracking-widest">Select size</p>
+              <div className="mt-3 flex gap-2">
+                {["S", "M", "L", "XL", "XXL"].map(item => (
+                  <button key={item} onClick={() => setSize(item)} className={`h-10 w-10 border text-xs ${size === item ? "border-brand-dark bg-brand-dark text-white" : "border-[#ded5c9]"}`}>
+                    {item}
+                  </button>
+                ))}
+              </div>
+
+              <button onClick={handleQuickAdd} className="mt-7 flex items-center justify-center gap-3 bg-brand-dark px-5 py-4 text-[10px] tracking-[0.18em] text-white hover:bg-brand-burgundy">
+                <ShoppingBag size={15} /> {added ? "ADDED TO BAG" : "ADD TO BAG"}
+              </button>
+              <Link to={`/product/${product.id}`} onClick={() => setQuickView(false)} className="mt-5 text-center text-[9px] uppercase tracking-[0.18em] underline underline-offset-4">
+                View full details <ArrowUpRight size={12} className="inline" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+========== FILE: \frontend\src\data\products.js ==========
+export const products = [
+  {
+    id: 1,
+    name: "Ivory Heritage Chikankari Suit",
+    category: "Chikankari",
+    price: 4890,
+    oldPrice: 5990,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&q=85"
+  },
+  {
+    id: 2,
+    name: "Noor Premium Embroidered Suit",
+    category: "Chikankari",
+    price: 5490,
+    oldPrice: null,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e8?w=900&q=85"
+  },
+  {
+    id: 3,
+    name: "Gulnaar Handcrafted Chikankari",
+    category: "Chikankari",
+    price: 6290,
+    oldPrice: 6990,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=900&q=85"
+  },
+  {
+    id: 4,
+    name: "Adaa Classic Lucknowi Suit",
+    category: "Chikankari",
+    price: 4590,
+    oldPrice: null,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1610030469668-8e9f641aaf5d?w=900&q=85"
+  },
+  {
+    id: 5,
+    name: "The Gulab Handcrafted Saree",
+    category: "Sarees",
+    price: 7290,
+    oldPrice: null,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1610030469668-8e9f641aaf5d?w=900&q=85"
+  },
+  {
+    id: 6,
+    name: "Royal Rose Festive Saree",
+    category: "Sarees",
+    price: 8990,
+    oldPrice: 9990,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1610189012906-4c4e7f7b7d8a?w=900&q=85"
+  },
+  {
+    id: 7,
+    name: "Meher Silk Statement Saree",
+    category: "Sarees",
+    price: 8290,
+    oldPrice: null,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&q=85"
+  },
+  {
+    id: 8,
+    name: "Gulabi Heritage Saree",
+    category: "Sarees",
+    price: 6790,
+    oldPrice: 7490,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e8?w=900&q=85"
+  },
+  {
+    id: 9,
+    name: "Noor-e-Anarkali Ensemble",
+    category: "Anarkali",
+    price: 8490,
+    oldPrice: null,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=900&q=85"
+  },
+  {
+    id: 10,
+    name: "The Royal Anarkali",
+    category: "Anarkali",
+    price: 9990,
+    oldPrice: 11990,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&q=85"
+  },
+  {
+    id: 11,
+    name: "Aabha Festive Anarkali",
+    category: "Anarkali",
+    price: 7890,
+    oldPrice: null,
+    tag: "Bestseller",
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e8?w=900&q=85"
+  },
+  {
+    id: 12,
+    name: "Zar-e-Noor Anarkali Suit",
+    category: "Anarkali",
+    price: 9290,
+    oldPrice: 10490,
+    tag: "New Arrival",
+    image: "https://images.unsplash.com/photo-1610030469668-8e9f641aaf5d?w=900&q=85"
+  }
+]
+
+export const categories = [
+  {
+    name: "Chikankari",
+    subtitle: "The soul of Lucknow",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1000&q=85",
+    link: "/chikankari"
+  },
+  {
+    name: "Sarees",
+    subtitle: "Elegance in every drape",
+    image: "https://images.unsplash.com/photo-1610030469668-8e9f641aaf5d?w=1000&q=85",
+    link: "/sarees"
+  },
+  {
+    name: "Anarkali",
+    subtitle: "Grace in every silhouette",
+    image: "https://images.unsplash.com/photo-1583391733956-6c78276477e8?w=1000&q=85",
+    link: "/shop?category=Anarkali"
+  }
+]
+
+========== FILE: \frontend\src\lib\api.js ==========
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
+
+export function getToken() {
+  return localStorage.getItem("ll_auth_token") || "";
+}
+
+export function setToken(token) {
+  if (token) localStorage.setItem("ll_auth_token", token);
+  else localStorage.removeItem("ll_auth_token");
+}
+
+export async function apiRequest(path, options = {}) {
+  const token = getToken();
+  const headers = {
+    ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...options.headers
+  };
+
+  const response = await fetch(`${API_BASE_URL}/api${path}`, {
+    ...options,
+    headers
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    if (response.status === 401) setToken("");
+    throw new Error(data.message || `Request failed (${response.status})`);
+  }
+
+  return data;
+}
+
+export const api = {
+  health: () => apiRequest("/health"),
+  login: (credentials) =>
+    apiRequest("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(credentials)
+    }),
+  adminLogin: (credentials) =>
+    apiRequest("/auth/admin/login", {
+      method: "POST",
+      body: JSON.stringify(credentials)
+    }),
+  register: (details) =>
+    apiRequest("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(details)
+    }),
+  me: () => apiRequest("/auth/me"),
+  products: (params = "") => apiRequest(`/products${params}`),
+  product: (id) => apiRequest(`/products/${id}`),
+  dashboard: () => apiRequest("/admin/dashboard"),
+  analytics: (range = "30d") => apiRequest(`/admin/analytics?range=${encodeURIComponent(range)}`),
+  reports: (params = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+    });
+    return apiRequest(`/admin/reports?${query.toString()}`);
+  }
+};
+
+
+
+========== FILE: \frontend\src\pages\AdminOrders.jsx ==========
+import { useMemo, useState } from "react"
+import { Link } from "react-router-dom"
+import { Search, Package, IndianRupee, ShoppingBag, RefreshCw } from "lucide-react"
+
+const statuses = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"]
+
+const money = (value) =>
+  `₹${Number(value || 0).toLocaleString("en-IN")}`
+
+function readOrders() {
+  try {
+    return JSON.parse(window.localStorage.getItem("lakhnavi-orders") || "[]")
+  } catch {
+    return []
+  }
+}
+
+export default function AdminOrders() {
+  const [orders, setOrders] = useState(readOrders)
+  const [search, setSearch] = useState("")
+  const [filter, setFilter] = useState("All")
+
+  const filteredOrders = useMemo(() => {
+    const query = search.trim().toLowerCase()
+
+    return orders.filter((order) => {
+      const matchesSearch =
+        !query ||
+        order.id?.toLowerCase().includes(query) ||
+        order.customer?.name?.toLowerCase().includes(query) ||
+        order.customer?.phone?.includes(query)
+
+      const matchesFilter = filter === "All" || order.status === filter
+      return matchesSearch && matchesFilter
+    })
+  }, [orders, search, filter])
+
+  const revenue = orders
+    .filter((order) => order.status !== "Cancelled")
+    .reduce((sum, order) => sum + Number(order.total || 0), 0)
+
+  function updateStatus(orderId, status) {
+    const updated = orders.map((order) =>
+      order.id === orderId ? { ...order, status } : order
+    )
+    setOrders(updated)
+    window.localStorage.setItem("lakhnavi-orders", JSON.stringify(updated))
+  }
+
+  function refreshOrders() {
+    setOrders(readOrders())
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f6f3ed] px-4 py-10 md:px-8">
+      <div className="mx-auto max-w-[1400px]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] tracking-[0.3em] text-brand-gold">LAKHNAVI LIBAAS</p>
+            <h1 className="mt-2 font-display text-4xl">Order Management</h1>
+            <p className="mt-2 text-sm text-brand-muted">Manage customer orders in this browser preview.</p>
+          </div>
+          <div className="flex gap-3">
+            <button onClick={refreshOrders} className="inline-flex items-center gap-2 border border-[#d9d0c4] px-4 py-3 text-xs">
+              <RefreshCw size={14} /> Refresh
+            </button>
+            <Link to="/shop" className="bg-brand-dark px-4 py-3 text-xs text-white">View Store</Link>
+          </div>
+        </div>
+
+        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="border border-[#e5ddd1] bg-white p-6">
+            <ShoppingBag size={20} className="text-brand-gold" />
+            <p className="mt-5 text-xs text-brand-muted">Total orders</p>
+            <p className="mt-1 font-display text-3xl">{orders.length}</p>
+          </div>
+          <div className="border border-[#e5ddd1] bg-white p-6">
+            <IndianRupee size={20} className="text-brand-gold" />
+            <p className="mt-5 text-xs text-brand-muted">Order value (excluding cancelled)</p>
+            <p className="mt-1 font-display text-3xl">{money(revenue)}</p>
+          </div>
+          <div className="border border-[#e5ddd1] bg-white p-6">
+            <Package size={20} className="text-brand-gold" />
+            <p className="mt-5 text-xs text-brand-muted">Pending orders</p>
+            <p className="mt-1 font-display text-3xl">{orders.filter((order) => order.status === "Pending").length}</p>
+          </div>
+        </div>
+
+        <div className="mt-9 flex flex-col gap-4 border border-[#e5ddd1] bg-white p-4 md:flex-row">
+          <div className="relative flex-1">
+            <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search order ID, customer or phone..." className="w-full border border-[#e5ddd1] py-3 pl-11 pr-4 text-sm outline-none focus:border-brand-gold" />
+          </div>
+          <select value={filter} onChange={(event) => setFilter(event.target.value)} className="border border-[#e5ddd1] bg-white px-4 py-3 text-sm outline-none">
+            <option value="All">All statuses</option>
+            {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
+          </select>
+        </div>
+
+        <div className="mt-5 overflow-x-auto border border-[#e5ddd1] bg-white">
+          <table className="w-full min-w-[900px] text-left text-sm">
+            <thead className="bg-[#f0ebe2] text-[10px] uppercase tracking-wider text-brand-muted">
+              <tr>
+                <th className="p-4">Order</th>
+                <th className="p-4">Customer</th>
+                <th className="p-4">Date</th>
+                <th className="p-4">Items</th>
+                <th className="p-4">Total</th>
+                <th className="p-4">Payment</th>
+                <th className="p-4">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredOrders.map((order) => (
+                <tr key={order.id} className="border-t border-[#eee8df] align-top">
+                  <td className="p-4 font-medium">{order.id}</td>
+                  <td className="p-4">
+                    <p>{order.customer?.name}</p>
+                    <p className="mt-1 text-xs text-brand-muted">{order.customer?.phone}</p>
+                    <p className="text-xs text-brand-muted">{order.customer?.city}</p>
+                  </td>
+                  <td className="p-4 text-xs text-brand-muted">{new Date(order.createdAt).toLocaleDateString("en-IN")}</td>
+                  <td className="p-4">{order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0}</td>
+                  <td className="p-4 font-medium">{money(order.total)}</td>
+                  <td className="p-4 text-xs">{order.paymentMethod === "cod" ? "COD" : "Online preference"}</td>
+                  <td className="p-4">
+                    <select value={order.status || "Pending"} onChange={(event) => updateStatus(order.id, event.target.value)} className="border border-[#ded5c9] bg-white px-2 py-2 text-xs outline-none">
+                      {statuses.map((status) => <option key={status} value={status}>{status}</option>)}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+              {!filteredOrders.length && (
+                <tr>
+                  <td colSpan="7" className="p-12 text-center text-sm text-brand-muted">
+                    {orders.length ? "No orders match your search." : "No orders yet. Place a test order from the store to see it here."}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <p className="mt-5 text-xs leading-6 text-brand-muted">
+          Prototype limitation: this dashboard reads browser localStorage. It has no admin authentication, shared database, live notifications or server-side order records. Do not use it to manage real customer orders yet.
+        </p>
+      </div>
+    </main>
+  )
+}
+
+========== FILE: \frontend\src\pages\ProductDetails.jsx ==========
+import { useEffect, useState } from "react"
+import { useParams, Link, useNavigate } from "react-router-dom"
+import {
+  Heart, Minus, Plus, ShoppingBag, Star, Truck, Gift,
+  ShieldCheck, Package, Headphones, ChevronDown, ChevronUp,
+  Tag, ArrowRight
+} from "lucide-react"
+import { useStoreData } from "../context/StoreDataContext"
+import { useCart } from "../context/CartContext"
+import { useWishlist } from "../context/WishlistContext"
+import ProductCard from "../components/product/ProductCard"
+
+const money = value => Number(value || 0).toLocaleString("en-IN")
+const reviewKey = id => `lakhnavi-reviews-${id}`
+
+export default function ProductDetails() {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { products } = useStoreData()
+  const product = products.find(item => item.id === Number(id))
+  const { addToCart } = useCart()
+  const { toggleWishlist, isWishlisted } = useWishlist()
+
+  const [selectedImage, setSelectedImage] = useState(0)
+  const [quantity, setQuantity] = useState(1)
+  const [size, setSize] = useState("M")
+  const [reviews, setReviews] = useState([])
+  const [coupon, setCoupon] = useState("")
+  const [appliedCoupon, setAppliedCoupon] = useState(false)
+  const [couponMessage, setCouponMessage] = useState("")
+  const [openInfo, setOpenInfo] = useState("Product Information")
+  const [reviewName, setReviewName] = useState("")
+  const [reviewText, setReviewText] = useState("")
+  const [reviewRating, setReviewRating] = useState(5)
+  const [reviewMessage, setReviewMessage] = useState("")
+
+  const images = product
+    ? [...new Set([product.image, ...(product.images || [])].filter(Boolean))].slice(0, 10)
+    : []
+
+  useEffect(() => {
+    if (!product) return
+    setSelectedImage(0)
+    setQuantity(1)
+    setSize("M")
+    setCoupon("")
+    setAppliedCoupon(false)
+    setCouponMessage("")
+    try {
+      setReviews(JSON.parse(localStorage.getItem(reviewKey(product.id)) || "[]"))
+    } catch {
+      setReviews([])
+    }
+  }, [id])
+
+  if (!product) {
+    return (
+      <div className="px-5 py-32 text-center">
+        <h1 className="font-display text-4xl">Product not found</h1>
+        <Link to="/shop" className="mt-6 inline-block underline">Back to collection</Link>
+      </div>
+    )
+  }
+
+  const discount = product.oldPrice
+    ? Math.round((1 - product.price / product.oldPrice) * 100)
+    : 0
+
+  const averageRating = reviews.length
+    ? reviews.reduce((sum, item) => sum + Number(item.rating || 0), 0) / reviews.length
+    : 0
+
+  const finalPrice = appliedCoupon
+    ? Math.round(product.price * 0.9)
+    : product.price
+
+  const relatedProducts = products
+    .filter(item => item.id !== product.id && item.category === product.category)
+    .slice(0, 4)
+
+  const suggestedProducts = relatedProducts.length
+    ? relatedProducts
+    : products.filter(item => item.id !== product.id).slice(0, 4)
+
+  function handleAdd() {
+    for (let i = 0; i < quantity; i++) {
+      addToCart({ ...product, price: finalPrice }, size)
+    }
+  }
+
+  function handleBuyNow() {
+    handleAdd()
+    navigate("/cart")
+  }
+
+  function applyCoupon() {
+    if (coupon.trim().toUpperCase() === "LIBAAS10") {
+      setAppliedCoupon(true)
+      setCouponMessage("10% discount applied successfully.")
+    } else {
+      setAppliedCoupon(false)
+      setCouponMessage("Invalid coupon code.")
+    }
+  }
+
+  function submitReview(event) {
+    event.preventDefault()
+    if (!reviewName.trim() || !reviewText.trim()) {
+      setReviewMessage("Please enter your name and review.")
+      return
+    }
+
+    const updated = [{
+      id: Date.now(),
+      name: reviewName.trim(),
+      text: reviewText.trim(),
+      rating: reviewRating,
+      date: new Date().toLocaleDateString("en-IN")
+    }, ...reviews]
+
+    try {
+      localStorage.setItem(reviewKey(product.id), JSON.stringify(updated))
+      setReviews(updated)
+      setReviewName("")
+      setReviewText("")
+      setReviewRating(5)
+      setReviewMessage("Thank you! Your review has been added.")
+    } catch {
+      setReviewMessage("Unable to save your review.")
+    }
+  }
+
+  const infoSections = [
+    {
+      title: "Product Information",
+      content: (
+        <>
+          <p className="leading-8 text-brand-muted">
+            {product.description || `Discover ${product.name}, an expression of Indian elegance inspired by traditional Lucknowi craftsmanship and designed for timeless occasion wear.`}
+          </p>
+          <div className="mt-5 space-y-3 text-sm">
+            <p><strong>Category:</strong> {product.category}</p>
+            <p><strong>SKU:</strong> {product.sku || `LL-${String(product.id).padStart(4, "0")}`}</p>
+            <p><strong>Available Sizes:</strong> S, M, L, XL, XXL</p>
+            <p><strong>Craft:</strong> Lucknowi-inspired ethnic wear</p>
+            <p><strong>Care:</strong> Follow the garment care label. Handle delicate embroidery gently.</p>
+          </div>
+        </>
+      )
+    },
+    {
+      title: "Shipping Information",
+      content: (
+        <div className="space-y-3 leading-7 text-brand-muted">
+          <p>Pan India delivery available.</p>
+          <p>Shipping charges and estimated delivery details are shown at checkout.</p>
+          <p>Cash on Delivery availability depends on your delivery PIN code.</p>
+        </div>
+      )
+    },
+    {
+      title: "Returns & Customer Support",
+      content: (
+        <div className="space-y-3 leading-7 text-brand-muted">
+          <p>Please review our return and exchange policy before placing your order.</p>
+          <p>For order assistance, contact support@lakhnavilibaas.com.</p>
+          <Link to="/return-policy" className="inline-block text-brand-burgundy underline">View Return Policy</Link>
+        </div>
+      )
+    }
+  ]
+
+  return (
+    <main className="bg-brand-ivory px-4 py-8 md:px-8 md:py-12">
+      <div className="mx-auto max-w-[1450px]">
+        <div className="mb-7 text-[10px] tracking-[0.15em] text-brand-muted">
+          <Link to="/">HOME</Link> / <Link to="/shop">SHOP</Link> / {product.name.toUpperCase()}
+        </div>
+
+        <div className="grid items-start gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-14">
+
+          {/* LEFT: PRODUCT GALLERY */}
+          <div className="min-w-0 lg:sticky lg:top-8 lg:self-start">
+            <div className="relative overflow-hidden bg-[#eee9e1]">
+              {images.length > 0 ? (
+                <img
+                  key={images[selectedImage]}
+                  src={images[selectedImage]}
+                  alt={`${product.name} - image ${selectedImage + 1}`}
+                  className="aspect-[4/5] w-full object-cover"
+                />
+              ) : (
+                <div className="flex aspect-[4/5] items-center justify-center text-sm text-brand-muted">
+                  Product image coming soon
+                </div>
+              )}
+
+              {discount > 0 && (
+                <span className="absolute left-4 top-4 bg-brand-burgundy px-3 py-2 text-xs text-white">
+                  {discount}% OFF
+                </span>
+              )}
+
+              <button
+                onClick={() => toggleWishlist(product)}
+                aria-label="Add to wishlist"
+                className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white"
+              >
+                <Heart size={19} className={isWishlisted(product.id) ? "fill-brand-burgundy text-brand-burgundy" : ""} />
+              </button>
+            </div>
+
+            {/* CLICKABLE THUMBNAILS */}
+            {images.length > 0 && (
+              <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
+                {images.map((image, index) => (
+                  <button
+                    key={`${image}-${index}`}
+                    onClick={() => setSelectedImage(index)}
+                    aria-label={`View product image ${index + 1}`}
+                    className={`w-24 shrink-0 overflow-hidden rounded-xl border-2 bg-white p-1 sm:w-28 ${
+                      selectedImage === index ? "border-brand-burgundy" : "border-transparent"
+                    }`}
+                  >
+                    <img
+                      src={image}
+                      alt={`${product.name} thumbnail ${index + 1}`}
+                      className="aspect-square w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <p className="mt-2 text-center text-[9px] tracking-widest text-brand-muted">
+              PRODUCT GALLERY Â· {images.length} IMAGE{images.length === 1 ? "" : "S"}
+            </p>
+
+            {/* BENEFITS UNDER GALLERY */}
+            <div className="mt-8 grid grid-cols-3 rounded-2xl border border-[#e8e0d6] bg-white/60 py-5">
+              <div className="flex flex-col items-center gap-2 border-r border-[#e8e0d6] px-2 text-center">
+                <ShieldCheck className="text-brand-gold" size={23} />
+                <span className="text-[10px] font-semibold sm:text-xs">Secure Shopping</span>
+              </div>
+              <div className="flex flex-col items-center gap-2 border-r border-[#e8e0d6] px-2 text-center">
+                <Gift className="text-brand-gold" size={23} />
+                <span className="text-[10px] font-semibold sm:text-xs">Thoughtful Gifting</span>
+              </div>
+              <div className="flex flex-col items-center gap-2 px-2 text-center">
+                <Package className="text-brand-gold" size={23} />
+                <span className="text-[10px] font-semibold sm:text-xs">Pan India Service</span>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT: PRODUCT DETAILS */}
+          <div className="min-w-0">
+            <p className="inline-block rounded-full bg-[#f2e8dc] px-4 py-2 text-[9px] tracking-[0.18em] text-brand-gold">
+              {product.category.toUpperCase()}
+            </p>
+
+            <h1 className="mt-5 font-display text-3xl leading-tight md:text-4xl">
+              {product.name}
+            </h1>
+            {/* PRICE */}
+            <div className="mt-6 border-y border-[#e8e0d6] py-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-3xl font-semibold">â‚¹{money(finalPrice)}</span>
+                {product.oldPrice && (
+                  <>
+                    <span className="text-sm text-brand-muted line-through">â‚¹{money(product.oldPrice)}</span>
+                    <span className="rounded bg-[#edf5ed] px-2 py-1 text-[10px] font-semibold text-green-700">
+                      Save â‚¹{money(product.oldPrice - product.price)}
+                    </span>
+                  </>
+                )}
+              </div>
+              <p className="mt-2 text-[10px] text-brand-muted">Inclusive of applicable taxes</p>
+<p className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+  {reviews.length > 0 ? (
+    <>
+      <span className="flex items-center gap-1 font-semibold text-brand-gold">
+        <Star size={15} fill="currentColor" /> {averageRating.toFixed(1)}
+      </span>
+      <span className="text-brand-muted">({reviews.length} reviews)</span>
+    </>
+  ) : (
+    <span className="text-brand-muted">No customer reviews yet</span>
+  )}
+</p>
+            </div>
+
+            {/* SERVICE HIGHLIGHTS */}
+            <div className="grid grid-cols-2 gap-4 py-6">
+              <div className="flex gap-3">
+                <span className="rounded-lg bg-white p-2 text-brand-gold"><Truck size={19} /></span>
+                <div><p className="text-xs font-semibold">Pan India Delivery</p><p className="mt-1 text-[10px] text-brand-muted">Delivery options at checkout</p></div>
+              </div>
+              <div className="flex gap-3">
+                <span className="rounded-lg bg-white p-2 text-brand-gold"><Gift size={19} /></span>
+                <div><p className="text-xs font-semibold">Made for Gifting</p><p className="mt-1 text-[10px] text-brand-muted">Thoughtful finds for every occasion</p></div>
+              </div>
+              <div className="flex gap-3">
+                <span className="rounded-lg bg-white p-2 text-brand-gold"><ShieldCheck size={19} /></span>
+                <div><p className="text-xs font-semibold">Secure Shopping</p><p className="mt-1 text-[10px] text-brand-muted">Safe shopping experience</p></div>
+              </div>
+              <div className="flex gap-3">
+                <span className="rounded-lg bg-white p-2 text-brand-gold"><Headphones size={19} /></span>
+                <div><p className="text-xs font-semibold">Customer Support</p><p className="mt-1 text-[10px] text-brand-muted">We're here to help</p></div>
+              </div>
+            </div>
+
+            {/* SIZE */}
+            <div className="border-t border-[#e8e0d6] py-5">
+              <p className="text-[10px] tracking-widest">SELECT SIZE</p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {["S", "M", "L", "XL", "XXL"].map(item => (
+                  <button
+                    key={item}
+                    onClick={() => setSize(item)}
+                    className={`h-11 min-w-11 border px-3 text-xs ${
+                      size === item ? "border-brand-dark bg-brand-dark text-white" : "border-[#ded5c9] hover:border-brand-gold"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* QUANTITY */}
+            <div className="flex items-center gap-5 py-4">
+              <p className="text-[10px] tracking-widest">QUANTITY</p>
+              <div className="flex items-center rounded-lg border border-[#ded5c9] bg-white">
+                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} className="p-3"><Minus size={13} /></button>
+                <span className="min-w-8 text-center text-xs">{quantity}</span>
+                <button onClick={() => setQuantity(Math.min(10, quantity + 1))} className="p-3"><Plus size={13} /></button>
+              </div>
+              <span className="text-xs text-brand-muted">Total: â‚¹{money(finalPrice * quantity)}</span>
+            </div>
+
+            {/* ACTION BUTTONS */}
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button onClick={handleAdd} className="flex items-center justify-center gap-2 rounded-xl bg-brand-dark px-3 py-4 text-[10px] tracking-wider text-white transition hover:bg-brand-burgundy">
+                <ShoppingBag size={16} /> ADD TO BAG
+              </button>
+              <button onClick={handleBuyNow} className="flex items-center justify-center gap-2 rounded-xl bg-brand-burgundy px-3 py-4 text-[10px] tracking-wider text-white transition hover:opacity-90">
+                BUY NOW <ArrowRight size={15} />
+              </button>
+            </div>
+
+            <button
+              onClick={() => toggleWishlist(product)}
+              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#ded5c9] bg-white/50 py-4 text-[10px] tracking-widest hover:border-brand-gold"
+            >
+              <Heart size={16} className={isWishlisted(product.id) ? "fill-brand-burgundy text-brand-burgundy" : ""} />
+              {isWishlisted(product.id) ? "ADDED TO WISHLIST" : "ADD TO WISHLIST"}
+            </button>
+
+            {/* COUPON */}
+            <div className="mt-6 rounded-xl border border-[#e8e0d6] bg-white/60 p-5">
+              <p className="flex items-center gap-2 text-xs font-semibold"><Tag size={16} className="text-brand-gold" /> SPECIAL OFFER</p>
+              <p className="mt-2 text-xs text-brand-muted">Use coupon LIBAAS10 to get 10% off this product.</p>
+              <div className="mt-4 flex gap-2">
+                <input
+                  value={coupon}
+                  onChange={event => setCoupon(event.target.value)}
+                  placeholder="Enter coupon code"
+                  className="min-w-0 flex-1 border border-[#ded5c9] bg-white px-3 py-3 text-xs outline-none"
+                />
+                <button onClick={applyCoupon} className="bg-brand-dark px-4 text-[10px] text-white">APPLY</button>
+              </div>
+              {couponMessage && <p className="mt-3 text-xs text-brand-burgundy">{couponMessage}</p>}
+            </div>
+
+            {/* ACCORDION INFORMATION */}
+            <div className="mt-8 rounded-2xl border border-[#e8e0d6] bg-white/60 px-5">
+              {infoSections.map(section => (
+                <div key={section.title} className="border-b border-[#e8e0d6] last:border-0">
+                  <button
+                    onClick={() => setOpenInfo(openInfo === section.title ? "" : section.title)}
+                    className="flex w-full items-center justify-between gap-3 py-5 text-left text-sm font-semibold"
+                  >
+                    {section.title}
+                    {openInfo === section.title ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+                  </button>
+                  {openInfo === section.title && <div className="pb-6 text-sm">{section.content}</div>}
+                </div>
+              ))}
+            </div>
+
+            {/* CUSTOMER SUPPORT */}
+            <div className="mt-6 rounded-xl border border-[#f0dfd3] bg-[#fff8f3] p-5">
+              <div className="flex gap-3">
+                <Headphones className="shrink-0 text-brand-burgundy" size={21} />
+                <div>
+                  <p className="text-xs font-semibold">Need help choosing?</p>
+                  <p className="mt-2 text-xs leading-6 text-brand-muted">Our team is here to help you find something special.</p>
+                  <Link to="/contact" className="mt-2 inline-flex items-center gap-2 text-xs font-semibold text-brand-burgundy">
+                    Contact Us <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {/* RELATED PRODUCTS */}
+        <section className="mt-24 border-t border-[#e8e0d6] pt-12">
+          <p className="text-center text-[9px] tracking-[0.25em] text-brand-gold">CURATED FOR YOU</p>
+          <h2 className="mt-3 text-center font-display text-4xl">You May Also Like</h2>
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
+            {suggestedProducts.map(item => <ProductCard key={item.id} product={item} />)}
+          </div>
+        </section>
+      </div>
+    </main>
+  )
+}
+
