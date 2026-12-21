@@ -18,7 +18,7 @@ import { WishlistProvider } from "./context/WishlistContext"
 import { StoreDataProvider } from "./context/StoreDataContext"
 import AdminLayout from "./admin/layouts/AdminLayout"
 import AdminDashboard from "./admin/pages/AdminDashboard"
-import AdminModulePage from "./admin/pages/AdminModulePage"
+import AdminModulePage from "./admin/pages/AdminModulePage"`r`nimport AdminLogin from "./admin/pages/AdminLogin"
 
 import Terms from "./pages/footer-pages/Terms"
 import ShippingPolicy from "./pages/footer-pages/ShippingPolicy"
@@ -131,6 +131,7 @@ function App() {
       <AccountProvider>
         <ScrollToTop />
         <Routes>
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path=":section" element={<AdminModulePage />} />
@@ -145,6 +146,7 @@ function App() {
 }
 
 export default App
+
 
 
 

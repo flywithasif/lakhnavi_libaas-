@@ -30,6 +30,7 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/products", require("./routes/productRoutes"));
 app.use("/api/orders", require("./routes/orderRoutes"));
 app.use("/api/uploads", require("./routes/uploadRoutes"));
+app.use("/api/admin", require("./routes/adminDashboardRoutes"));
 
 app.use((req, res) => res.status(404).json({ message: "API route not found" }));
 
@@ -58,3 +59,4 @@ connectDB()
   .finally(() => {
     app.listen(PORT, () => console.log(`Lakhnavi Libaas API running on port ${PORT}`));
   });
+
