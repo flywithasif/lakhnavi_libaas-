@@ -54,5 +54,15 @@ export const api = {
   me: () => apiRequest("/auth/me"),
   products: (params = "") => apiRequest(`/products${params}`),
   product: (id) => apiRequest(`/products/${id}`),
-  dashboard: () => apiRequest("/admin/dashboard")
+  dashboard: () => apiRequest("/admin/dashboard"),
+  analytics: (range = "30d") => apiRequest(`/admin/analytics?range=${encodeURIComponent(range)}`),
+  reports: (params = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") query.set(key, String(value));
+    });
+    return apiRequest(`/admin/reports?${query.toString()}`);
+  }
 };
+
+

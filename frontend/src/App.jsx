@@ -18,6 +18,8 @@ import { WishlistProvider } from "./context/WishlistContext"
 import { StoreDataProvider } from "./context/StoreDataContext"
 import AdminLayout from "./admin/layouts/AdminLayout"
 import AdminDashboard from "./admin/pages/AdminDashboard"
+import AdminAnalytics from "./admin/pages/AdminAnalytics"
+import AdminReports from "./admin/pages/AdminReports"
 import AdminModulePage from "./admin/pages/AdminModulePage"
 import AdminLogin from "./admin/pages/AdminLogin"
 
@@ -135,6 +137,8 @@ function App() {
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
+            <Route path="analytics" element={<AdminAnalytics />} />
+            <Route path="reports" element={<AdminReports />} />
             <Route path=":section" element={<AdminModulePage />} />
           </Route>
           <Route path="*" element={<StorePages />} />
@@ -147,6 +151,8 @@ function App() {
 }
 
 export default App
+
+
 
 
 
