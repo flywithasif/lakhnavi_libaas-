@@ -1,5 +1,13 @@
 ﻿const mongoose = require("mongoose");
 
+const reviewSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true, maxlength: 80 },
+  text: { type: String, required: true, trim: true, maxlength: 2000 },
+  rating: { type: Number, required: true, min: 1, max: 5 },
+  status: { type: String, enum: ["Pending", "Approved", "Rejected"], default: "Pending" },
+  createdAt: { type: Date, default: Date.now }
+}, { _id: true });
+
 const orderSchema = new mongoose.Schema({
   orderNumber: { type: String, unique: true, required: true },
   user: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
@@ -39,7 +47,13 @@ const orderSchema = new mongoose.Schema({
     default: "placed"
   },
   razorpayOrderId: String,
-  razorpayPaymentId: String
+  razorpayPaymentId: String,
+
+  // True means stock is currently deducted/reserved for this order.
+  stockDeducted: { type: Boolean, default: false }
 }, { timestamps: true });
+
+orderSchema.index({ "customer.email": 1, createdAt: -1 });
+orderSchema.index({ orderStatus: 1, paymentStatus: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Order", orderSchema);
