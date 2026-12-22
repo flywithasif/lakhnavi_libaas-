@@ -251,7 +251,7 @@ router.get("/reports", protect, adminOnly, async (req, res, next) => {
     }
     const search = String(req.query.search || "").trim().slice(0, 100);
     if (search) {
-      const safe = search.replace(/[.*+?^${}()|[\]\\]/g, "\\module.exports = router;");
+      const safe = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const rx = new RegExp(safe, "i");
       filter.$or = [
         { orderNumber: rx }, { "customer.name": rx },
@@ -306,6 +306,159 @@ router.get("/reports", protect, adminOnly, async (req, res, next) => {
     });
   } catch (error) { next(error); }
 });
+
+// CUSTOMER MANAGEMENT
+router.get("/customers", protect, adminOnly, async (req, res, next) => {
+  try {
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+    const search = String(req.query.search || "").trim().toLowerCase();
+    const type = String(req.query.type || "all");
+    const status = String(req.query.status || "all");
+
+    const [users, orders] = await Promise.all([
+      User.find({ role: "customer" })
+        .select("name email phone isActive createdAt")
+        .lean(),
+      Order.find({})
+        .select("user customer total paymentMethod paymentStatus orderStatus createdAt orderNumber items")
+        .sort({ createdAt: -1 }).lean()
+    ]);
+
+    const map = new Map();
+
+    for (const user of users) {
+      const email = String(user.email || "").trim().toLowerCase();
+      if (!email) continue;
+      map.set(email, {
+        id: String(user._id), name: user.name || "Customer",
+        email, phone: user.phone || "", isRegistered: true,
+        isActive: user.isActive !== false, createdAt: user.createdAt,
+        totalOrders: 0, totalSpent: 0, lastOrderAt: null
+      });
+    }
+
+    for (const order of orders) {
+      const email = String(order.customer?.email || "").trim().toLowerCase();
+      if (!email) continue;
+
+      let customer = map.get(email);
+      if (!customer) {
+        customer = {
+          id: "guest-" + email,
+          name: order.customer?.name || "Guest Customer",
+          email, phone: order.customer?.phone || "",
+          isRegistered: false, isActive: null,
+          createdAt: order.createdAt, totalOrders: 0,
+          totalSpent: 0, lastOrderAt: null
+        };
+        map.set(email, customer);
+      }
+
+      customer.totalOrders += 1;
+      if (order.paymentStatus === "paid" ||
+          (order.paymentMethod === "cod" && order.orderStatus === "delivered")) {
+        customer.totalSpent += Number(order.total || 0);
+      }
+      if (!customer.lastOrderAt || new Date(order.createdAt) > new Date(customer.lastOrderAt)) {
+        customer.lastOrderAt = order.createdAt;
+      }
+      if (!customer.phone && order.customer?.phone) customer.phone = order.customer.phone;
+      if ((!customer.name || customer.name === "Customer") && order.customer?.name) {
+        customer.name = order.customer.name;
+      }
+    }
+
+    let result = Array.from(map.values());
+
+    if (search) {
+      result = result.filter(c =>
+        [c.name, c.email, c.phone].join(" ").toLowerCase().includes(search)
+      );
+    }
+    if (type === "registered") result = result.filter(c => c.isRegistered);
+    if (type === "guest") result = result.filter(c => !c.isRegistered);
+    if (status === "active") result = result.filter(c => c.isRegistered && c.isActive);
+    if (status === "inactive") result = result.filter(c => c.isRegistered && !c.isActive);
+
+    result.sort((a, b) =>
+      new Date(b.lastOrderAt || b.createdAt || 0) -
+      new Date(a.lastOrderAt || a.createdAt || 0)
+    );
+
+    const total = result.length;
+    const customers = result.slice((page - 1) * limit, page * limit);
+
+    res.json({
+      customers,
+      pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+      summary: {
+        totalCustomers: map.size,
+        registeredCustomers: Array.from(map.values()).filter(c => c.isRegistered).length,
+        guestCustomers: Array.from(map.values()).filter(c => !c.isRegistered).length,
+        totalOrders: orders.length
+      }
+    });
+  } catch (error) { next(error); }
+});
+
+router.get("/customers/:email", protect, adminOnly, async (req, res, next) => {
+  try {
+    const email = decodeURIComponent(req.params.email || "").trim().toLowerCase();
+    if (!email || email.length > 254) {
+      return res.status(400).json({ message: "Invalid customer email." });
+    }
+
+    const user = await User.findOne({ email, role: "customer" })
+      .select("name email phone isActive createdAt").lean();
+
+    const orderFilter = user
+      ? { $or: [{ "customer.email": email }, { user: user._id }] }
+      : { "customer.email": email };
+
+    const orders = await Order.find(orderFilter)
+      .select("orderNumber customer items subtotal shipping discount total paymentMethod paymentStatus orderStatus createdAt")
+      .sort({ createdAt: -1 }).lean();
+
+    const customer = {
+      id: user ? String(user._id) : "guest-" + email,
+      name: user?.name || orders[0]?.customer?.name || "Guest Customer",
+      email,
+      phone: user?.phone || orders[0]?.customer?.phone || "",
+      isRegistered: Boolean(user),
+      isActive: user ? user.isActive !== false : null,
+      createdAt: user?.createdAt || orders[orders.length - 1]?.createdAt || null,
+      totalOrders: orders.length,
+      totalSpent: orders.reduce((sum, order) => {
+        const collected = order.paymentStatus === "paid" ||
+          (order.paymentMethod === "cod" && order.orderStatus === "delivered");
+        return sum + (collected ? Number(order.total || 0) : 0);
+      }, 0)
+    };
+
+    res.json({ customer, orders });
+  } catch (error) { next(error); }
+});
+
+router.patch("/customers/:id/status", protect, adminOnly, async (req, res, next) => {
+  try {
+    const status = req.body?.status;
+    if (!["active", "inactive"].includes(status)) {
+      return res.status(400).json({ message: "Status must be active or inactive." });
+    }
+
+    const user = await User.findOneAndUpdate(
+      { _id: req.params.id, role: "customer" },
+      { $set: { isActive: status === "active" } },
+      { new: true, runValidators: true }
+    ).select("name email phone isActive createdAt");
+
+    if (!user) return res.status(404).json({ message: "Registered customer not found." });
+    res.json({ message: "Customer status updated.", customer: user });
+  } catch (error) { next(error); }
+});
+
 module.exports = router;
+
 
 
