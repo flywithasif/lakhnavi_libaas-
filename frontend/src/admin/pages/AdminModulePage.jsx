@@ -7,6 +7,7 @@ import Inventory from "./Inventory"
 import { useStoreData } from "../../context/StoreDataContext"
 import { apiRequest } from "../../lib/api"
 import Discounts from "./Discounts"
+import AdminContent from "./AdminContent"
 
 const emptyProduct = { name:"", description:"", category:"Suits", price:"", oldPrice:"", sku:"", stock:"0", rating:"0", reviewCount:"0", images:[], image:"", collections:[], sizes:["S","M","L","XL","XXL"], colors:[], status:"Active", featured:false }
 const categories = ["Suits","Chikankari","Anarkali","Sarees","Festive","Accessories"]
@@ -64,6 +65,7 @@ export default function AdminModulePage() {
   useEffect(() => { apiRequest("/categories").then(data => { const names = (data.categories || []).map(item => item.name); if (names.length) setCategoryOptions(names) }).catch(() => setCategoryOptions(categories)) }, [])
   const filteredProducts = useMemo(() => products.filter(p => (filter === "all" || (filter === "active" ? p.status !== "Archived" : p.status === "Archived")) && [p.name,p.category,p.sku,...(p.collections||[])].join(" ").toLowerCase().includes(search.toLowerCase())), [products,search,filter])
   if (section === "discounts") return <Discounts />
+  if (section === "content") return <AdminContent />
   if (!config) return <div className="rounded-xl border bg-white p-10 text-center">Page not found</div>
 
   const set = (key,value) => setForm(current => ({...current,[key]:value}))
@@ -198,6 +200,7 @@ export default function AdminModulePage() {
   if(section === "orders") return <div className="space-y-6"><div><h1 className="font-serif text-3xl text-[#071A32]">Orders</h1><p className="mt-2 text-sm text-[#8A877F]">Customer orders saved in this browser.</p></div><div className="overflow-x-auto rounded-xl border bg-white p-4"><table className="w-full min-w-[700px] text-left text-xs"><thead><tr>{["ORDER","CUSTOMER","DATE","TOTAL","STATUS","UPDATE"].map(x=><th key={x} className="p-3">{x}</th>)}</tr></thead><tbody>{orders.map(order=><tr key={order.id} className="border-t"><td className="p-3">{order.id}</td><td className="p-3">{order.customer?.name||"Customer"}</td><td className="p-3">{new Date(order.createdAt).toLocaleDateString("en-IN")}</td><td className="p-3">{money(order.total)}</td><td className="p-3">{order.status}</td><td className="p-3"><select value={order.status||"Pending"} onChange={e=>updateOrderStatus(order.id,e.target.value)} className="rounded border bg-white p-2"><option>Pending</option><option>Processing</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></td></tr>)}</tbody></table></div></div>
   return <div className="rounded-xl border border-[#ECE7DE] bg-white p-6 text-sm text-[#77736B]">This section will be connected in a future implementation phase.</div>
 }
+
 
 
 
