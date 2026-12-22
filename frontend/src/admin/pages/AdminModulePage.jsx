@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom"
 import { Search, Plus, Pencil, Trash2, X, Save, UploadCloud, Star, Check, ImagePlus } from "lucide-react"
 import { moduleConfig } from "../data/modules"
 import AdminCustomers from "./AdminCustomers"
+import Inventory from "./Inventory"
 import { useStoreData } from "../../context/StoreDataContext"
 import { apiRequest } from "../../lib/api"
 
@@ -94,6 +95,7 @@ export default function AdminModulePage() {
   async function moderateReview(product,review,status){try{const data=await apiRequest(`/products/${product.id}/reviews/${review._id}`,{method:"PATCH",body:JSON.stringify({status})});await refreshProducts(true);setNotice(`Review ${status.toLowerCase()}.`)}catch(e){setNotice(e.message)}}
 
   if (section === "customers") return <AdminCustomers />
+  if (section === "inventory") return <Inventory />
   if(section === "products") return <div className="space-y-7">
     <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 text-[10px] font-semibold tracking-[0.24em] text-[#A17D50]">STORE MANAGEMENT</p><h1 className="font-serif text-3xl text-[#071A32]">Products</h1><p className="mt-2 text-sm text-[#8A877F]">MongoDB catalogue Â· Cloudflare R2 images Â· Customer reviews</p></div><button onClick={openAdd} className="flex items-center gap-2 rounded-lg bg-[#071A32] px-4 py-3 text-xs font-semibold text-white"><Plus size={15}/> Add Product</button></div>
     {notice && <p className="rounded-lg border border-[#e8e0d6] bg-white p-3 text-sm">{notice}</p>}
@@ -192,5 +194,7 @@ export default function AdminModulePage() {
   if(section === "orders") return <div className="space-y-6"><div><h1 className="font-serif text-3xl text-[#071A32]">Orders</h1><p className="mt-2 text-sm text-[#8A877F]">Customer orders saved in this browser.</p></div><div className="overflow-x-auto rounded-xl border bg-white p-4"><table className="w-full min-w-[700px] text-left text-xs"><thead><tr>{["ORDER","CUSTOMER","DATE","TOTAL","STATUS","UPDATE"].map(x=><th key={x} className="p-3">{x}</th>)}</tr></thead><tbody>{orders.map(order=><tr key={order.id} className="border-t"><td className="p-3">{order.id}</td><td className="p-3">{order.customer?.name||"Customer"}</td><td className="p-3">{new Date(order.createdAt).toLocaleDateString("en-IN")}</td><td className="p-3">{money(order.total)}</td><td className="p-3">{order.status}</td><td className="p-3"><select value={order.status||"Pending"} onChange={e=>updateOrderStatus(order.id,e.target.value)} className="rounded border bg-white p-2"><option>Pending</option><option>Processing</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option></select></td></tr>)}</tbody></table></div></div>
   return <div className="rounded-xl border border-[#ECE7DE] bg-white p-6 text-sm text-[#77736B]">This section will be connected in a future implementation phase.</div>
 }
+
+
 
 

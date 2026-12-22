@@ -1,4 +1,4 @@
-const router = require("express").Router();
+﻿const router = require("express").Router();
 const Product = require("../models/Product");
 const { protect, adminOnly } = require("../middleware/auth");
 
@@ -71,6 +71,29 @@ router.get("/admin-list", protect, adminOnly, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+
+// Admin inventory: update only the stock field.
+router.patch("/:id/stock", protect, adminOnly, async (req, res, next) => {
+  try {
+    const stock = Number(req.body.stock);
+    if (!Number.isInteger(stock) || stock < 0) {
+      return res.status(400).json({ message: "Stock must be a non-negative whole number" });
+    }
+
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      { $set: { stock } },
+      { new: true, runValidators: true }
+    );
+
+    if (!product) return res.status(404).json({ message: "Product not found" });
+
+    res.json({
+      message: "Stock updated successfully",
+      product: publicProduct(product)
+    });
+  } catch (e) { next(e); }
+});
 router.get("/:id", async (req, res, next) => {
   try {
     const product = await Product.findOne({ _id: req.params.id, isActive: true });
@@ -116,3 +139,4 @@ router.delete("/:id", protect, adminOnly, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 module.exports = router;
+
