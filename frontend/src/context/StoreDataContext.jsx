@@ -1,4 +1,4 @@
-﻿import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useContext, useEffect, useMemo, useState } from "react"
 import { products as initialProducts } from "../data/products"
 import { api, apiRequest } from "../lib/api"
 
@@ -7,7 +7,7 @@ const PRODUCTS_KEY = "ll_store_products"
 const ORDERS_KEY = "lakhnavi-orders"
 const read = (key, fallback) => { try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback } catch { return fallback } }
 const persist = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)) } catch {} }
-const normalize = p => ({ ...p, id: String(p._id || p.id), image: p.image || p.images?.[0] || "", images: (p.images || []).slice(0, 10), price: Number(p.price || 0), oldPrice: Number(p.oldPrice || 0), stock: Number(p.stock || 0), status: p.status || (p.isActive === false ? "Archived" : "Active") })
+const normalize = p => ({ ...p, id: String(p._id || p.id), image: p.image || p.images?.[0] || "", images: (p.images || []).slice(0, 10), price: Number(p.price || 0), oldPrice: Number(p.oldPrice || 0), stock: Number(p.stock || 0), rating: Number(p.rating || 0), reviewCount: Number(p.reviewCount || 0), status: p.status || (p.isActive === false ? "Archived" : "Active") })
 
 export function StoreDataProvider({ children }) {
   const [products, setProducts] = useState(() => { const saved = read(PRODUCTS_KEY, null); return Array.isArray(saved) ? saved : initialProducts })

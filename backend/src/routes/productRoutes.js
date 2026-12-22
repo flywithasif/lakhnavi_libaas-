@@ -1,4 +1,4 @@
-﻿const router = require("express").Router();
+const router = require("express").Router();
 const Product = require("../models/Product");
 const { protect, adminOnly } = require("../middleware/auth");
 
@@ -30,14 +30,14 @@ function normalizePayload(body = {}) {
     images: [...new Set([image, ...images].filter(Boolean))].slice(0, 10),
     tag: tag || (collections[0] === "new-arrivals" ? "New Arrival" : collections[0] === "best-sellers" ? "Bestseller" : collections[0] === "last-pieces" ? "Last Pieces" : ""),
     isActive: body.status ? body.status === "Active" : body.isActive !== false,
-    featured: Boolean(body.featured)
+    featured: Boolean(body.featured),
+    rating: Math.min(5, Math.max(0, Number(body.rating || 0))),
+    reviewCount: Math.max(0, Math.floor(Number(body.reviewCount || 0)))
   };
 }
 function publicProduct(doc) {
   const p = doc.toObject ? doc.toObject() : doc;
-  const approved = (p.reviews || []).filter(r => r.status === "Approved");
-  const rating = approved.length ? approved.reduce((s, r) => s + Number(r.rating || 0), 0) / approved.length : 0;
-  return { ...p, id: String(p._id || p.id), image: p.image || (p.images || [])[0] || "", images: (p.images || []).slice(0, 10), status: p.isActive ? "Active" : "Archived", reviews: approved, rating: Number(rating.toFixed(1)), reviewCount: approved.length };
+  return { ...p, id: String(p._id || p.id), image: p.image || (p.images || [])[0] || "", images: (p.images || []).slice(0, 10), status: p.isActive ? "Active" : "Archived", reviews: [], rating: Number(Number(p.rating || 0).toFixed(1)), reviewCount: Math.max(0, Number(p.reviewCount || 0)) };
 }
 
 // Public storefront listing: /?category=Suits&collection=new-arrivals&search=...
@@ -106,33 +106,7 @@ router.patch("/:id", protect, adminOnly, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post("/:id/reviews", async (req, res, next) => {
-  try {
-    const name = String(req.body.name || "").trim();
-    const text = String(req.body.text || "").trim();
-    const rating = Number(req.body.rating);
-    if (!name || !text || text.length > 2000 || !Number.isInteger(rating) || rating < 1 || rating > 5) return res.status(400).json({ message: "Please provide a name, review and rating from 1 to 5" });
-    const product = await Product.findOne({ _id: req.params.id, isActive: true });
-    if (!product) return res.status(404).json({ message: "Product not found" });
-    product.reviews.push({ name, text, rating, status: "Pending" });
-    await product.save();
-    res.status(201).json({ message: "Review submitted and awaiting moderation" });
-  } catch (e) { next(e); }
-});
-
-router.patch("/:id/reviews/:reviewId", protect, adminOnly, async (req, res, next) => {
-  try {
-    const status = String(req.body.status || "");
-    if (!["Pending", "Approved", "Rejected"].includes(status)) return res.status(400).json({ message: "Invalid review status" });
-    const product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).json({ message: "Product not found" });
-    const review = product.reviews.id(req.params.reviewId);
-    if (!review) return res.status(404).json({ message: "Review not found" });
-    review.status = status;
-    await product.save();
-    res.json({ product: publicProduct(product) });
-  } catch (e) { next(e); }
-});
+router.post("/:id/reviews", (req, res) => res.status(403).json({ message: "Customer reviews are disabled." }));
 
 router.delete("/:id", protect, adminOnly, async (req, res, next) => {
   try {

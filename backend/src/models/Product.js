@@ -1,4 +1,4 @@
-﻿const mongoose = require("mongoose");
+const mongoose = require("mongoose");
 
 const reviewSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 80 },
@@ -23,6 +23,8 @@ const productSchema = new mongoose.Schema({
   image: { type: String, default: "" },
   images: { type: [String], default: [] },
   tag: { type: String, default: "" },
+  rating: { type: Number, default: 0, min: 0, max: 5 },
+  reviewCount: { type: Number, default: 0, min: 0 },
   reviews: { type: [reviewSchema], default: [] },
   isActive: { type: Boolean, default: true },
   featured: { type: Boolean, default: false }
