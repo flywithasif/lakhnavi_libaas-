@@ -1,0 +1,2 @@
+﻿import {useParams,Link} from "react-router-dom"
+export default function OrderDetails(){const {id}=useParams();return <section className="bg-white border rounded-xl p-6"><h2 className="font-serif text-2xl">Order {id}</h2><p className="text-sm text-gray-500 mt-3">Order details will load from the order API once connected.</p><Link to="/account/orders" className="underline text-xs mt-4 inline-block">Back to orders</Link></section>}

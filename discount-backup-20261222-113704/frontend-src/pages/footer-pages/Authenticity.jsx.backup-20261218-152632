@@ -1,0 +1,11 @@
+﻿import ContentPage from "./ContentPage"
+
+export default function Authenticity() {
+  return (
+    <ContentPage
+      title={"Craftsmanship \u0026 Authenticity"}
+      subtitle={"Inspired by the heritage of Lucknow."}
+      sections={[["Inspired by Tradition","Our collections celebrate the beauty of Indian ethnic design and Lucknowi-inspired craftsmanship."],["Product Details","Please refer to each product page for its specific fabric, embroidery, care and product information."],["Questions","Contact our team if you need help understanding a product before ordering."]]}
+    />
+  )
+}

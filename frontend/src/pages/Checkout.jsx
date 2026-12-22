@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react"
+﻿import { useEffect, useRef, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
 import {
   ArrowLeft, MapPin, LocateFixed, Search, CheckCircle2,
   ShieldCheck, Truck, CreditCard, Lock, LoaderCircle
 } from "lucide-react"
 import { useCart } from "../context/CartContext"
+import { apiRequest } from "../lib/api"
 
 const initialForm = {
   name: "", email: "", phone: "", pincode: "",
@@ -12,7 +13,7 @@ const initialForm = {
 }
 
 const money = value =>
-  `₹${Number(value || 0).toLocaleString("en-IN")}`
+  `â‚¹${Number(value || 0).toLocaleString("en-IN")}`
 
 function mapAddress(address = {}) {
   return {
@@ -44,12 +45,17 @@ export default function Checkout() {
   const [selectedLocation, setSelectedLocation] = useState(false)
   const [pincodeLoading, setPincodeLoading] = useState(false)
   const [showSuggestions, setShowSuggestions] = useState(false)
+  const [couponInput, setCouponInput] = useState("")
+  const [coupon, setCoupon] = useState(null)
+  const [couponBusy, setCouponBusy] = useState(false)
+  const [couponMessage, setCouponMessage] = useState("")
 
   const subtotal = items.reduce(
     (sum, item) => sum + Number(item.price) * item.quantity, 0
   )
   const shipping = subtotal >= 2999 || subtotal === 0 ? 0 : 99
-  const total = subtotal + shipping
+  const discountAmount = coupon ? Math.min(Number(coupon.discount || 0), subtotal) : 0
+  const total = Math.max(0, subtotal - discountAmount + shipping)
 
   function updateField(event) {
     const { name, value } = event.target
@@ -193,6 +199,35 @@ export default function Checkout() {
     return () => { cancelled = true }
   }, [form.pincode])
 
+  async function applyCoupon(event) {
+    event.preventDefault()
+    if (!couponInput.trim() || couponBusy) return
+    setCouponBusy(true)
+    setCouponMessage("")
+    try {
+      const data = await apiRequest("/discounts/validate", {
+        method: "POST",
+        body: JSON.stringify({ code: couponInput.trim().toUpperCase(), subtotal })
+      })
+      if (!data.valid) throw new Error(data.message || "Coupon invalid hai.")
+      setCoupon({
+        code: data.code,
+        title: data.title,
+        discount: Number(data.discount || 0)
+      })
+      setCouponInput(data.code)
+      setCouponMessage(data.message || "Coupon applied successfully.")
+    } catch (e) {
+      setCoupon(null)
+      setCouponMessage(e.message || "Coupon apply nahi hua.")
+    } finally { setCouponBusy(false) }
+  }
+
+  function removeCoupon() {
+    setCoupon(null)
+    setCouponInput("")
+    setCouponMessage("Coupon removed.")
+  }
   function placeOrder(event) {
     event.preventDefault()
     if (!items.length || placing) return
@@ -210,7 +245,7 @@ export default function Checkout() {
         createdAt: new Date().toISOString(),
         customer: { ...form },
         items: items.map(item => ({ ...item })),
-        subtotal, shipping, total,
+        subtotal, shipping, discount: discountAmount, couponCode: coupon?.code || "", total,
         paymentMethod: payment,
         paymentStatus: "Pending",
         status: "Pending"
@@ -258,7 +293,7 @@ export default function Checkout() {
           </div>
           <div className="flex items-center gap-2 text-[10px] text-[#817970]">
             <ShieldCheck size={16} className="text-brand-burgundy" />
-            Guest checkout · No account needed
+            Guest checkout Â· No account needed
           </div>
         </div>
 
@@ -271,7 +306,7 @@ export default function Checkout() {
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-dark text-[10px] text-white">01</span>
                 <div>
                   <h2 className="text-sm font-semibold text-[#29241f]">Contact details</h2>
-                  <p className="text-[10px] text-[#91877d]">We’ll use these details for order updates.</p>
+                  <p className="text-[10px] text-[#91877d]">Weâ€™ll use these details for order updates.</p>
                 </div>
               </div>
 
@@ -400,17 +435,35 @@ export default function Checkout() {
                 <label className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3.5 transition ${payment === "online" ? "border-brand-burgundy bg-[#fbf3f1]" : "border-[#e9e2d9] hover:border-[#c9b8ad]"}`}>
                   <input type="radio" name="payment" checked={payment === "online"} onChange={() => setPayment("online")} />
                   <CreditCard size={18} className="text-brand-burgundy" />
-                  <span><span className="block text-xs font-semibold">Online Payment</span><span className="mt-1 block text-[10px] text-[#8d837a]">Preview only · Not connected</span></span>
+                  <span><span className="block text-xs font-semibold">Online Payment</span><span className="mt-1 block text-[10px] text-[#8d837a]">Preview only Â· Not connected</span></span>
                 </label>
               </div>
             </section>
 
+            {/* COUPON */}
+            <section className="rounded-xl border border-[#e9e2d9] bg-white p-4 md:p-5">
+              <h2 className="mb-3 text-sm font-semibold text-[#29241f]">Apply discount coupon</h2>
+              <form onSubmit={applyCoupon} className="flex flex-wrap gap-2">
+                <input
+                  value={couponInput}
+                  onChange={event => setCouponInput(event.target.value.toUpperCase())}
+                  disabled={!!coupon}
+                  placeholder="Enter coupon code"
+                  className="min-w-0 flex-1 rounded-lg border border-[#ded5c9] px-3 py-3 text-sm uppercase outline-none focus:border-[#8b5960]"
+                />
+                {coupon
+                  ? <button type="button" onClick={removeCoupon} className="rounded-lg border border-[#8b5960] px-4 py-3 text-xs font-semibold text-[#8b5960]">REMOVE</button>
+                  : <button type="submit" disabled={couponBusy || !couponInput.trim()} className="rounded-lg bg-brand-dark px-5 py-3 text-xs font-semibold text-white disabled:opacity-50">{couponBusy ? "CHECKING..." : "APPLY"}</button>}
+              </form>
+              {couponMessage && <p className={`mt-2 text-[11px] ${coupon ? "text-green-700" : "text-[#8b5960]"}`}>{couponMessage}</p>}
+              {coupon && <p className="mt-2 text-[11px] text-green-700">Applied: {coupon.code} · Saving {money(discountAmount)}</p>}
+            </section>
             {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
 
             <button type="submit" disabled={placing} className="w-full rounded-lg bg-brand-dark px-5 py-4 text-xs font-semibold tracking-[0.15em] text-white transition hover:bg-brand-burgundy disabled:cursor-not-allowed disabled:opacity-50">
-              {placing ? "PLEASE WAIT..." : "CONTINUE — PLACE ORDER"}
+              {placing ? "PLEASE WAIT..." : "CONTINUE â€” PLACE ORDER"}
             </button>
-            <p className="text-center text-[9px] text-[#948b82]">Frontend preview only · No payment will be collected.</p>
+            <p className="text-center text-[9px] text-[#948b82]">Frontend preview only Â· No payment will be collected.</p>
           </div>
 
           {/* ORDER SUMMARY */}
@@ -427,7 +480,7 @@ export default function Checkout() {
                     <img src={item.image} alt={item.name} className="h-20 w-16 rounded-md bg-[#f2eee8] object-cover" />
                     <div className="min-w-0 flex-1">
                       <p className="font-display text-base leading-snug">{item.name}</p>
-                      <p className="mt-1 text-[9px] text-[#8c837a]">Size: {item.size || "N/A"} · Qty: {item.quantity}</p>
+                      <p className="mt-1 text-[9px] text-[#8c837a]">Size: {item.size || "N/A"} Â· Qty: {item.quantity}</p>
                       <p className="mt-2 text-xs font-semibold">{money(item.price * item.quantity)}</p>
                     </div>
                   </div>
@@ -437,6 +490,7 @@ export default function Checkout() {
               <div className="mt-5 space-y-3 border-t border-dashed border-[#e5ded5] pt-5 text-xs">
                 <div className="flex justify-between"><span className="text-[#817970]">Subtotal</span><span>{money(subtotal)}</span></div>
                 <div className="flex justify-between"><span className="text-[#817970]">Shipping</span><span>{shipping === 0 ? "Complimentary" : money(shipping)}</span></div>
+                {discountAmount > 0 && <div className="flex justify-between text-green-700"><span>Coupon ({coupon.code})</span><span>-{money(discountAmount)}</span></div>}
                 <div className="flex justify-between border-t border-[#e9e2d9] pt-4 text-base font-semibold"><span>Total</span><span>{money(total)}</span></div>
               </div>
 
@@ -452,3 +506,4 @@ export default function Checkout() {
     </main>
   )
 }
+

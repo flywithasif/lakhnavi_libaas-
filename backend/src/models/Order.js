@@ -34,6 +34,7 @@ const orderSchema = new mongoose.Schema({
   subtotal: { type: Number, required: true },
   shipping: { type: Number, default: 0 },
   discount: { type: Number, default: 0 },
+  couponCode: { type: String, default: "" },
   total: { type: Number, required: true },
   paymentMethod: { type: String, enum: ["razorpay", "cod"], required: true },
   paymentStatus: {
@@ -57,3 +58,4 @@ orderSchema.index({ "customer.email": 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, paymentStatus: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Order", orderSchema);
+
