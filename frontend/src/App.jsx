@@ -21,8 +21,10 @@ import AdminDashboard from "./admin/pages/AdminDashboard"
 import AdminAnalytics from "./admin/pages/AdminAnalytics"
 import AdminReports from "./admin/pages/AdminReports"
 import AdminModulePage from "./admin/pages/AdminModulePage"
+import Shipping from "./admin/pages/Shipping"
 import Categories from "./admin/pages/Categories"
 import AdminLogin from "./admin/pages/AdminLogin"
+
 
 import Terms from "./pages/footer-pages/Terms"
 import ShippingPolicy from "./pages/footer-pages/ShippingPolicy"
@@ -72,10 +74,10 @@ function StorePages() {
     <MainLayout>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/chikankari" element={<Shop initialCategory="Chikankari" />} />
-        <Route path="/sarees" element={<Shop initialCategory="Sarees" />} />
-        <Route path="/festive" element={<Shop />} />
+        <Route path="/shop" element={<Shop bannerKey="shopAll" />} />
+        <Route path="/chikankari" element={<Shop initialCategory="Chikankari" bannerKey="chikankari" />} />
+        <Route path="/sarees" element={<Shop initialCategory="Sarees" bannerKey="sarees" />} />
+        <Route path="/festive" element={<Shop />} />\n        <Route path="/suits" element={<Shop initialCategory="Suits" bannerKey="suits" />} />\n        <Route path="/anarkali" element={<Shop initialCategory="Anarkali" bannerKey="anarkali" />} />\n        <Route path="/best-sellers" element={<Shop initialCollection="best-sellers" bannerKey="bestSellers" />} />
         <Route path="/product/:id" element={<ProductDetails />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/checkout" element={<Checkout />} />
@@ -89,7 +91,7 @@ function StorePages() {
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/offers" element={<Offers />} />
-        <Route path="/new-arrivals" element={<Shop initialCollection="new-arrivals" />} />
+        <Route path="/new-arrivals" element={<Shop initialCollection="new-arrivals" bannerKey="newArrivals" />} />
 
         <Route path="/terms" element={<Terms />} />
         <Route path="/shipping-policy" element={<ShippingPolicy />} />
@@ -141,6 +143,7 @@ function App() {
             <Route path="analytics" element={<AdminAnalytics />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="categories" element={<Categories />} />
+            <Route path="shipping" element={<Shipping />} />
             <Route path=":section" element={<AdminModulePage />} />
           </Route>
           <Route path="*" element={<StorePages />} />
@@ -153,6 +156,8 @@ function App() {
 }
 
 export default App
+
+
 
 
 

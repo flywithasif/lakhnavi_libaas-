@@ -1,19 +1,19 @@
 ﻿import {useEffect,useState} from "react";
 import {apiRequest} from "../../lib/api";
 import {Save,UploadCloud,Trash2,ChevronUp,ChevronDown} from "lucide-react";
-const EMPTY={heroBanners:[],navigationBanners:[],sectionBanners:{suits:[],sarees:[],bestSellers:[],anarkali:[],newArrivals:[]}};
+const EMPTY={heroBanners:[],navigationPageBanners:{shopAll:[],suits:[],sarees:[],chikankari:[],anarkali:[],bestSellers:[],newArrivals:[]},sectionBanners:{suits:[],sarees:[],bestSellers:[],anarkali:[],newArrivals:[]}};
 const GROUPS=[
  ["heroBanners","Homepage Main Hero",10,"1920 × 800 px"],
- ["navigationBanners","Shop / Category Hero — shared on all 7 pages",4,"Same existing hero dimensions · 1920 × 800 px"],
+ ["nav:shopAll","Navigation — Shop All",4,"1920 × 800 px"],["nav:suits","Navigation — Suits",4,"1920 × 800 px"],["nav:sarees","Navigation — Sarees",4,"1920 × 800 px"],["nav:chikankari","Navigation — Chikankari",4,"1920 × 800 px"],["nav:anarkali","Navigation — Anarkali",4,"1920 × 800 px"],["nav:bestSellers","Navigation — Best Sellers",4,"1920 × 800 px"],["nav:newArrivals","Navigation — New Arrivals",4,"1920 × 800 px"],
  ["suits","Homepage — Suits",4,"1200 × 1600 px"],["sarees","Homepage — Sarees",4,"1200 × 1600 px"],
  ["bestSellers","Homepage — Best Sellers",4,"1200 × 1600 px"],["anarkali","Homepage — Anarkali",4,"1200 × 1600 px"],
  ["newArrivals","Homepage — New Arrivals",4,"1200 × 1600 px"]
 ];
 export default function AdminContent(){
  const [data,setData]=useState(EMPTY),[busy,setBusy]=useState(false),[note,setNote]=useState("Loading...");
- useEffect(()=>{apiRequest("/content").then(r=>{const c=r.content||{};setData({heroBanners:c.heroBanners||[],navigationBanners:c.navigationBanners||[],sectionBanners:{...EMPTY.sectionBanners,...(c.sectionBanners||{})}});setNote("")}).catch(e=>setNote(e.message))},[]);
- const list=k=>["heroBanners","navigationBanners"].includes(k)?data[k]:data.sectionBanners[k];
- const update=(k,v)=>setData(d=>["heroBanners","navigationBanners"].includes(k)?{...d,[k]:v}:{...d,sectionBanners:{...d.sectionBanners,[k]:v}});
+ useEffect(()=>{apiRequest("/content").then(r=>{const c=r.content||{};setData({heroBanners:c.heroBanners||[],navigationPageBanners:{...EMPTY.navigationPageBanners,...(c.navigationPageBanners||{})},sectionBanners:{...EMPTY.sectionBanners,...(c.sectionBanners||{})}});setNote("")}).catch(e=>setNote(e.message))},[]);
+ const list=k=>k.startsWith("nav:")?(data.navigationPageBanners[k.slice(4)]||[]):k==="heroBanners"?data.heroBanners:data.sectionBanners[k];
+ const update=(k,v)=>setData(d=>k.startsWith("nav:")?{...d,navigationPageBanners:{...d.navigationPageBanners,[k.slice(4)]:v}}:k==="heroBanners"?{...d,heroBanners:v}:{...d,sectionBanners:{...d.sectionBanners,[k]:v}});
  const edit=(k,i,f,v)=>update(k,list(k).map((b,n)=>n===i?{...b,[f]:v}:b));
  async function upload(k,file){
   if(!file)return;if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))return setNote("JPG, PNG, WEBP ya AVIF select karein.");
@@ -41,3 +41,4 @@ export default function AdminContent(){
   </section>)}
  </div>
 }
+

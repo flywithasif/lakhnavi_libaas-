@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
+const ShippingSettings = require("../models/ShippingSettings");
 const { protect, adminOnly } = require("../middleware/auth");
 const { createGatewayOrder, verifyPayment } = require("../services/razorpayService");
 const { sendEmail } = require("../services/emailService");
@@ -106,7 +107,11 @@ router.post("/", async (req, res, next) => {
           });
         }
 
-        const shipping = subtotal >= 1999 ? 0 : 99;
+        const shippingConfig = await ShippingSettings.findOne({ key: "default" }).session(session);
+        const freeThreshold = Number(shippingConfig?.freeShippingThreshold ?? 1999);
+        const flatRate = Number(shippingConfig?.flatRate ?? 99);
+        const shippingEnabled = shippingConfig?.enabled !== false;
+        const shipping = !shippingEnabled || subtotal >= freeThreshold ? 0 : flatRate;
         const total = subtotal + shipping;
         const orderNumber = `LL-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
@@ -121,7 +126,12 @@ router.post("/", async (req, res, next) => {
           paymentMethod,
           paymentStatus: "pending",
           orderStatus: "placed",
-          stockDeducted: true
+          stockDeducted: true,
+          shipment: { status: "pending" },
+          shipmentHistory: [{
+            status: "pending",
+            description: "Your order has been received and is awaiting processing."
+          }]
         }], { session });
 
         createdOrder = order;
@@ -349,3 +359,4 @@ router.patch("/:id/status", protect, adminOnly, async (req, res, next) => {
 });
 
 module.exports = router;
+

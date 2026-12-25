@@ -2,7 +2,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { apiRequest } from "../../lib/api"
 
-export default function ShopHero({ title }) {
+export default function ShopHero({ title, bannerKey = "shopAll" }) {
   const [banners, setBanners] = useState([])
   const [active, setActive] = useState(0)
 
@@ -13,26 +13,23 @@ export default function ShopHero({ title }) {
       .then(r => {
         if (!ok) return
 
-        const content = r.content || {}
+        const pageBanners =
+          r.content?.navigationPageBanners?.[bannerKey] || []
 
-        const navigation = (content.navigationBanners || [])
-          .filter(b => b.active !== false && b.imageUrl)
-          .slice(0, 4)
-
-        const hero = (content.heroBanners || [])
-          .filter(b => b.active !== false && b.imageUrl)
-          .slice(0, 5)
-
-        setBanners(navigation)
+        setBanners(
+          pageBanners
+            .filter(b => b.active !== false && b.imageUrl)
+            .slice(0, 4)
+        )
       })
-      .catch(err => console.error("Navigation banners:", err))
+      .catch(err => console.error("Shop hero:", err))
 
     return () => { ok = false }
-  }, [])
+  }, [bannerKey])
 
   useEffect(() => {
     setActive(0)
-  }, [banners.length])
+  }, [banners.length, bannerKey])
 
   useEffect(() => {
     if (banners.length < 2) return
@@ -48,7 +45,6 @@ export default function ShopHero({ title }) {
 
   return (
     <section className="relative isolate min-h-[220px] overflow-hidden border-b border-[#e8e0d6] bg-[#02142E] md:min-h-[280px]">
-
       {current ? (
         <img
           src={current.imageUrl}
@@ -105,4 +101,3 @@ export default function ShopHero({ title }) {
     </section>
   )
 }
-
