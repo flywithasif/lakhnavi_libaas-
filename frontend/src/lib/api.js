@@ -1,4 +1,4 @@
-﻿const API_BASE_URL = (
+const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/+$/, "");
 
@@ -51,7 +51,29 @@ export const api = {
       method: "POST",
       body: JSON.stringify(details)
     }),
-  me: () => apiRequest("/auth/me"),
+  addresses: () => apiRequest("/auth/addresses"),
+  addAddress: (details) => apiRequest("/auth/addresses", {
+    method: "POST",
+    body: JSON.stringify(details)
+  }),
+  updateAddress: (id, details) => apiRequest(`/auth/addresses/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(details)
+  }),
+  deleteAddress: (id) => apiRequest(`/auth/addresses/${id}`, {
+    method: "DELETE"
+  }),
+  setDefaultAddress: (id) => apiRequest(`/auth/addresses/${id}/default`, {
+    method: "PATCH"
+  }),
+  trackOrder: (details) => apiRequest("/orders/track", { method: "POST", body: JSON.stringify(details) }),
+  myOrders: () => apiRequest("/orders/my-orders"),
+  orderDetails: (id) => apiRequest(`/orders/${encodeURIComponent(id)}`),  me: () => apiRequest("/auth/me"),
+  updateProfile: (details) =>
+    apiRequest("/auth/me", {
+      method: "PATCH",
+      body: JSON.stringify(details)
+    }),
   products: (params = "") => apiRequest(`/products${params}`),
   product: (id) => apiRequest(`/products/${id}`),
   dashboard: () => apiRequest("/admin/dashboard"),

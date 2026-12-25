@@ -1,4 +1,4 @@
-﻿const router = require("express").Router();
+const router = require("express").Router();
 const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Order = require("../models/Order");
@@ -167,7 +167,7 @@ router.post("/", async (req, res, next) => {
     await sendEmail({
       to: customer.email,
       subject: `Order received - ${createdOrder.orderNumber}`,
-      htmlContent: `<h2>Thank you for shopping with Lakhnavi Libaas</h2><p>Your order ${createdOrder.orderNumber} has been received.</p><p>Total: ₹${createdOrder.total}</p>`
+      htmlContent: `<h2>Thank you for shopping with Lakhnavi Libaas</h2><p>Your order ${createdOrder.orderNumber} has been received.</p><p>Total: Ã¢â€šÂ¹${createdOrder.total}</p>`
     }).catch(err => console.error("Order email failed:", err.message));
 
     return res.status(201).json({
@@ -250,10 +250,61 @@ router.post("/verify-payment", async (req, res, next) => {
 });
 
 // Customer order history.
+router.post("/track", async (req, res, next) => {
+  try {
+    const { orderNumber, email, phone } = req.body;
+
+    if (!orderNumber || (!email && !phone)) {
+      return res.status(400).json({
+        message: "Order number and registered email or mobile number are required."
+      });
+    }
+
+    const order = await Order.findOne({
+      orderNumber: String(orderNumber).trim().toUpperCase()
+    }).select("orderNumber customer orderStatus shipment shipmentHistory createdAt");
+
+    if (!order) {
+      return res.status(404).json({ message: "Order not found. Please check your details." });
+    }
+
+    const emailMatches = email &&
+      String(email).trim().toLowerCase() ===
+      String(order.customer?.email || "").trim().toLowerCase();
+
+    const normalizePhone = (value) => String(value || "").replace(/\D/g, "");
+    const phoneMatches = phone &&
+      normalizePhone(phone) === normalizePhone(order.customer?.phone);
+
+    if (!emailMatches && !phoneMatches) {
+      return res.status(404).json({
+        message: "Order not found. Please check your details."
+      });
+    }
+
+    return res.json({
+      order: {
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        shipmentHistory: (order.shipmentHistory || []).map((entry) => ({
+          status: entry.status,
+          description: entry.description,
+          createdAt: entry.createdAt
+        })),
+        createdAt: order.createdAt
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 router.get("/my-orders", protect, async (req, res, next) => {
   try {
     const orders = await Order.find({
-      "customer.email": req.user.email
+      $or: [
+        { user: req.user._id },
+        { "customer.email": req.user.email }
+      ]
     }).sort({ createdAt: -1 });
 
     res.json({ orders });
@@ -262,6 +313,30 @@ router.get("/my-orders", protect, async (req, res, next) => {
   }
 });
 
+// Customer can view only their own order.
+router.get("/:id", protect, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: "Invalid order ID." });
+    }
+
+    const order = await Order.findOne({
+      _id: req.params.id,
+      $or: [
+        { user: req.user._id },
+        { "customer.email": req.user.email }
+      ]
+    });
+
+    if (!order) {
+      return res.status(404).json({ message: "Order not found." });
+    }
+
+    res.json({ order });
+  } catch (error) {
+    next(error);
+  }
+});
 // Admin order list.
 router.get("/", protect, adminOnly, async (req, res, next) => {
   try {
@@ -346,6 +421,24 @@ router.patch("/:id/status", protect, adminOnly, async (req, res, next) => {
       }
 
       order.orderStatus = nextStatus;
+
+      const statusDescriptions = {
+        placed: "Your order has been placed.",
+        confirmed: "Your order has been confirmed.",
+        processing: "Your order is being prepared.",
+        shipped: "Your order has been shipped.",
+        delivered: "Your order has been delivered.",
+        cancelled: "Your order has been cancelled.",
+        returned: "Your order has been marked as returned."
+      };
+
+      order.shipmentHistory.push({
+        status: nextStatus,
+        description: statusDescriptions[nextStatus],
+        createdBy: req.user._id,
+        createdAt: new Date()
+      });
+
       await order.save({ session });
     });
 

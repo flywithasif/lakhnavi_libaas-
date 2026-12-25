@@ -1,4 +1,5 @@
-﻿import { useState } from "react"
+import { useState } from "react"
+import { api, setToken } from "../lib/api"
 import { Link, useNavigate } from "react-router-dom"
 import {
   ArrowRight, ArrowLeft, Eye, EyeOff, ShieldCheck,
@@ -136,34 +137,25 @@ export default function Auth({ mode = "login" }) {
     setBusy(true)
 
     try {
-      const user = readUsers().find(
-        (item) => item.email === normalizedEmail
-      )
+      const data = await api.login({
+        email: normalizedEmail,
+        password
+      })
 
-      if (!user) {
-        setError("Account not found. Please register first.")
-        return
+      if (!data.token || data.user?.role !== "customer") {
+        throw new Error("Customer account could not be verified.")
       }
 
-      const passwordHash = await hashPassword(password)
-
-      if (user.passwordHash !== passwordHash) {
-        setError("Incorrect password. Please try again.")
-        return
-      }
-
-      sessionStorage.setItem(
-        "lakhnavi-demo-session",
-        JSON.stringify({
-          name: user.name,
-          email: user.email,
-          loggedInAt: new Date().toISOString()
-        })
-      )
-
-      navigate("/account")
-    } catch {
-      setError("Unable to sign in. Please try again.")
+      setToken(data.token)
+      localStorage.setItem("ll_profile", JSON.stringify({
+        name: data.user.name || "",
+        email: data.user.email || normalizedEmail,
+        phone: data.user.phone || ""
+      }))
+      localStorage.setItem("ll_customer_session", JSON.stringify(data.user))
+      window.location.assign("/account")
+    } catch (err) {
+      setError(err.message || "Unable to sign in. Please try again.")
     } finally {
       setBusy(false)
     }
@@ -178,54 +170,34 @@ export default function Auth({ mode = "login" }) {
       return
     }
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.")
-      return
-    }
-
     setBusy(true)
 
     try {
-      const users = readUsers()
-
-      if (users.some((user) => user.email === normalizedEmail)) {
-        setError("An account with this email already exists.")
-        return
-      }
-
-      const passwordHash = await hashPassword(password)
-
-      const user = {
-        id: `LLU${Date.now()}`,
+      const data = await api.register({
         name: name.trim(),
         email: normalizedEmail,
-        phone,
-        passwordHash,
-        createdAt: new Date().toISOString()
+        password,
+        phone
+      })
+
+      if (!data.token || data.user?.role !== "customer") {
+        throw new Error("Customer account could not be created.")
       }
 
-      localStorage.setItem(
-        "lakhnavi-demo-users",
-        JSON.stringify([...users, user])
-      )
-
-      sessionStorage.setItem(
-        "lakhnavi-demo-session",
-        JSON.stringify({
-          name: user.name,
-          email: user.email,
-          loggedInAt: new Date().toISOString()
-        })
-      )
-
-      navigate("/account")
-    } catch {
-      setError("Unable to create your account. Please try again.")
+      setToken(data.token)
+      localStorage.setItem("ll_profile", JSON.stringify({
+        name: data.user.name || name.trim(),
+        email: data.user.email || normalizedEmail,
+        phone: phone || ""
+      }))
+      localStorage.setItem("ll_customer_session", JSON.stringify(data.user))
+      window.location.assign("/account")
+    } catch (err) {
+      setError(err.message || "Unable to create account. Please try again.")
     } finally {
       setBusy(false)
     }
   }
-
   function sendDemoOtp(event) {
     event.preventDefault()
     resetMessages()
