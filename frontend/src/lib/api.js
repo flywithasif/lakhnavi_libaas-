@@ -1,4 +1,4 @@
-const API_BASE_URL = (
+﻿const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
 ).replace(/\/+$/, "");
 
@@ -68,7 +68,15 @@ export const api = {
   }),
   trackOrder: (details) => apiRequest("/orders/track", { method: "POST", body: JSON.stringify(details) }),
   myOrders: () => apiRequest("/orders/my-orders"),
-  orderDetails: (id) => apiRequest(`/orders/${encodeURIComponent(id)}`),  me: () => apiRequest("/auth/me"),
+  orderDetails: (id) => apiRequest(`/orders/${encodeURIComponent(id)}`),  supportTickets: {
+    create: (details) => apiRequest("/tickets", {
+      method: "POST",
+      body: JSON.stringify(details)
+    }),
+    mine: () => apiRequest("/tickets/my"),
+    detail: (id) => apiRequest(`/tickets/${encodeURIComponent(id)}`)
+  },
+  me: () => apiRequest("/auth/me"),
   updateProfile: (details) =>
     apiRequest("/auth/me", {
       method: "PATCH",
@@ -86,5 +94,6 @@ export const api = {
     return apiRequest(`/admin/reports?${query.toString()}`);
   }
 };
+
 
 

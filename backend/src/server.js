@@ -31,6 +31,7 @@ app.use("/api/products", require("./routes/productRoutes"));
 app.use("/api/discounts", require("./routes/discountRoutes"));
 app.use("/api/categories", require("./routes/categoryRoutes"));
 app.use("/api/orders", require("./routes/orderRoutes"));
+app.use("/api/tickets", require("./routes/ticketRoutes"));
 app.use("/api/shipping", require("./routes/shippingRoutes"));
 app.use("/api/uploads", require("./routes/uploadRoutes"));
 app.use("/api/content", require("./routes/contentRoutes"));
@@ -63,6 +64,7 @@ connectDB()
   .finally(() => {
     app.listen(PORT, () => console.log(`Lakhnavi Libaas API running on port ${PORT}`));
   });
+
 
 
 
