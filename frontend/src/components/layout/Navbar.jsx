@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
+import { getToken } from "../../lib/api";
 
 const navLinks = [
   { label: "HOME", to: "/" },
@@ -25,6 +26,7 @@ const navLinks = [
 
 export default function Navbar() {
   const navigate = useNavigate();
+  const accountPath = getToken() ? "/account" : "/login";
   const [search, setSearch] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -92,7 +94,7 @@ export default function Navbar() {
             {/* DESKTOP ACCOUNT / WISHLIST / CART */}
             <div className="hidden items-center justify-end gap-5 lg:flex xl:gap-7">
               <Link
-                to="/login"
+                to={accountPath}
                 className="flex items-center gap-3 text-white transition hover:opacity-80"
               >
                 <UserRound size={25} strokeWidth={1.8} className="text-white" />
@@ -167,7 +169,7 @@ export default function Navbar() {
           <div className="absolute left-0 top-full z-50 w-full border-t border-[#D8C4B5] bg-[#F7DCD5] px-5 py-4 shadow-xl lg:hidden">
             <div className="mb-4 grid grid-cols-2 gap-3">
               <Link
-                to="/login"
+                to={accountPath}
                 onClick={() => setMobileOpen(false)}
                 className="flex items-center gap-2 rounded-lg border border-[#D9B9A8] bg-white/60 p-3 text-sm font-medium text-[#38252A]"
               >
@@ -217,4 +219,5 @@ export default function Navbar() {
     </>
   );
 }
+
 

@@ -1,31 +1,15 @@
-import { useState } from "react"
+﻿import { useState } from "react"
 import { api, setToken } from "../lib/api"
-import { Link, useNavigate } from "react-router-dom"
+import { Link } from "react-router-dom"
 import {
-  ArrowRight, ArrowLeft, Eye, EyeOff, ShieldCheck,
-  Mail, Lock, User, Phone, CheckCircle2
+  ArrowRight, ArrowLeft, Eye, EyeOff,
+  Mail, Lock, User, Phone
 } from "lucide-react"
 
 const images = {
   login: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=1200&auto=format&fit=crop&q=85",
   register: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&auto=format&fit=crop&q=85",
   forgot: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&auto=format&fit=crop&q=85"
-}
-
-const readUsers = () => {
-  try {
-    return JSON.parse(localStorage.getItem("lakhnavi-demo-users") || "[]")
-  } catch {
-    return []
-  }
-}
-
-async function hashPassword(password) {
-  const encoded = new TextEncoder().encode(password)
-  const digest = await crypto.subtle.digest("SHA-256", encoded)
-  return Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("")
 }
 
 function Field({ label, icon: Icon, type = "text", ...props }) {
@@ -94,7 +78,7 @@ function AuthShell({ mode, children }) {
             {children}
             <div className="mt-12 border-t border-[#e9e2d8] pt-6 text-center">
               <p className="text-[9px] uppercase tracking-[0.2em] text-[#9b9185]">
-                © {new Date().getFullYear()} LAKHNAVI LIBAAS
+                Â© {new Date().getFullYear()} LAKHNAVI LIBAAS
               </p>
               <p className="mt-2 text-[10px] text-[#aaa196]">
                 Crafted with love. Rooted in heritage.
@@ -108,7 +92,6 @@ function AuthShell({ mode, children }) {
 }
 
 export default function Auth({ mode = "login" }) {
-  const navigate = useNavigate()
 
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
@@ -117,18 +100,11 @@ export default function Auth({ mode = "login" }) {
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState("")
   const [error, setError] = useState("")
-  const [step, setStep] = useState(1)
-  const [otp, setOtp] = useState("")
-  const [demoOtp, setDemoOtp] = useState("")
-  const [otpExpiry, setOtpExpiry] = useState(0)
-
   const normalizedEmail = email.trim().toLowerCase()
 
   function resetMessages() {
     setError("")
-    setMessage("")
   }
 
   async function handleLogin(event) {
@@ -198,245 +174,27 @@ export default function Auth({ mode = "login" }) {
       setBusy(false)
     }
   }
-  function sendDemoOtp(event) {
-    event.preventDefault()
-    resetMessages()
-
-    const user = readUsers().find(
-      (item) => item.email === normalizedEmail
-    )
-
-    if (!user) {
-      setError("No account found with this email address.")
-      return
-    }
-
-    const code = String(
-      Math.floor(100000 + Math.random() * 900000)
-    )
-
-    setDemoOtp(code)
-    setOtp("")
-    setOtpExpiry(Date.now() + 5 * 60 * 1000)
-    setStep(2)
-    setMessage("Demo OTP generated. Use the code shown below to continue.")
-  }
-
-  function verifyDemoOtp(event) {
-    event.preventDefault()
-    resetMessages()
-
-    if (Date.now() > otpExpiry) {
-      setError("OTP expired. Please request a new OTP.")
-      return
-    }
-
-    if (otp !== demoOtp) {
-      setError("Incorrect OTP. Please check and try again.")
-      return
-    }
-
-    setStep(3)
-  }
-
-  async function resetDemoPassword(event) {
-    event.preventDefault()
-    resetMessages()
-
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.")
-      return
-    }
-
-    if (password !== confirmPassword) {
-      setError("Passwords do not match.")
-      return
-    }
-
-    setBusy(true)
-
-    try {
-      const users = readUsers()
-      const passwordHash = await hashPassword(password)
-
-      const updatedUsers = users.map((user) =>
-        user.email === normalizedEmail
-          ? { ...user, passwordHash }
-          : user
-      )
-
-      localStorage.setItem(
-        "lakhnavi-demo-users",
-        JSON.stringify(updatedUsers)
-      )
-
-      setStep(4)
-    } catch {
-      setError("Unable to reset password. Please try again.")
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function handleDemoLogin() {
-    resetMessages()
-    setBusy(true)
-
-    try {
-      const demoEmail = "demo@lakhnavi.com"
-      const demoPassword = "Demo@123"
-      const users = readUsers()
-      const passwordHash = await hashPassword(demoPassword)
-
-      const demoUser = {
-        id: "LLU-DEMO-001",
-        name: "Lakhnavi Demo Customer",
-        email: demoEmail,
-        phone: "9999999999",
-        passwordHash,
-        createdAt: new Date().toISOString()
-      }
-
-      const updatedUsers = users.some((user) => user.email === demoEmail)
-        ? users.map((user) => user.email === demoEmail ? demoUser : user)
-        : [...users, demoUser]
-
-      localStorage.setItem("lakhnavi-demo-users", JSON.stringify(updatedUsers))
-
-      sessionStorage.setItem(
-        "lakhnavi-demo-session",
-        JSON.stringify({
-          name: demoUser.name,
-          email: demoUser.email,
-          loggedInAt: new Date().toISOString()
-        })
-      )
-
-      localStorage.setItem("ll_customer_session", JSON.stringify({
-        name: demoUser.name,
-        email: demoUser.email
-      }))
-
-      navigate("/account")
-    } catch {
-      setError("Demo login failed. Please try again.")
-    } finally {
-      setBusy(false)
-    }
-  }
   if (mode === "forgot") {
     return (
       <AuthShell mode="forgot">
         <Link to="/login" className="mb-10 inline-flex items-center gap-2 text-[10px] uppercase tracking-widest text-[#8b8074] hover:text-[#a98450]">
           <ArrowLeft size={14} /> Back to login
         </Link>
-
         <p className="text-[10px] uppercase tracking-[0.25em] text-[#a98450]">
           ACCOUNT RECOVERY
         </p>
         <h1 className="mt-3 font-display text-4xl md:text-5xl">
-          {step === 4 ? "Password updated" : "Forgot password?"}
+          Forgot password?
         </h1>
         <p className="mt-4 text-sm leading-7 text-[#8b8176]">
-          {step === 1 && "Enter your registered email address to start the password recovery process."}
-          {step === 2 && "Enter the six-digit verification code to continue."}
-          {step === 3 && "Create a new password for your account."}
-          {step === 4 && "Your demo password has been updated successfully."}
+          Online password recovery is not available yet. Please contact our customer support team for assistance. Your password has not been changed.
         </p>
-
-        {step === 1 && (
-          <form onSubmit={sendDemoOtp} className="mt-10 space-y-7">
-            <Field
-              label="Registered email address"
-              icon={Mail}
-              type="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="you@example.com"
-            />
-            <button className="flex w-full items-center justify-center gap-3 bg-[#30291f] px-6 py-4 text-[10px] tracking-[0.2em] text-white transition hover:bg-[#765b3c]">
-              SEND VERIFICATION OTP <ArrowRight size={15} />
-            </button>
-          </form>
-        )}
-
-        {step === 2 && (
-          <form onSubmit={verifyDemoOtp} className="mt-10 space-y-7">
-            <Field
-              label="Six-digit OTP"
-              icon={ShieldCheck}
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              required
-              value={otp}
-              onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))}
-              placeholder="Enter OTP"
-            />
-            <div className="border border-[#d9c8aa] bg-[#f4efe6] p-4">
-              <p className="text-[9px] uppercase tracking-widest text-[#8b7657]">
-                Development demo OTP
-              </p>
-              <p className="mt-2 text-2xl font-medium tracking-[0.3em] text-[#493b2c]">
-                {demoOtp}
-              </p>
-              <p className="mt-2 text-[10px] text-[#8b8176]">
-                This code is displayed only for frontend testing. Real OTP delivery is not connected.
-              </p>
-            </div>
-            <button className="w-full bg-[#30291f] px-6 py-4 text-[10px] tracking-[0.2em] text-white hover:bg-[#765b3c]">
-              VERIFY OTP
-            </button>
-            <button type="button" onClick={sendDemoOtp} className="w-full text-[10px] uppercase tracking-widest text-[#8b7657]">
-              Resend OTP
-            </button>
-          </form>
-        )}
-
-        {step === 3 && (
-          <form onSubmit={resetDemoPassword} className="mt-10 space-y-7">
-            <Field
-              label="New password"
-              icon={Lock}
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="Minimum 8 characters"
-            />
-            <Field
-              label="Confirm new password"
-              icon={Lock}
-              type="password"
-              required
-              minLength={8}
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              placeholder="Re-enter new password"
-            />
-            <button disabled={busy} className="w-full bg-[#30291f] px-6 py-4 text-[10px] tracking-[0.2em] text-white disabled:opacity-50">
-              {busy ? "UPDATING..." : "RESET PASSWORD"}
-            </button>
-          </form>
-        )}
-
-        {step === 4 && (
-          <div className="mt-9">
-            <CheckCircle2 size={42} className="text-[#a98450]" />
-            <Link to="/login" className="mt-8 flex w-full items-center justify-center gap-3 bg-[#30291f] px-6 py-4 text-[10px] tracking-[0.2em] text-white">
-              BACK TO LOGIN <ArrowRight size={15} />
-            </Link>
-          </div>
-        )}
-
-        {error && <p role="alert" className="mt-5 text-xs text-red-700">{error}</p>}
-        {message && <p className="mt-5 text-xs text-[#8b7657]">{message}</p>}
+        <Link to="/contact" className="mt-8 flex w-full items-center justify-center gap-3 bg-[#30291f] px-6 py-4 text-[10px] tracking-[0.2em] text-white transition hover:bg-[#765b3c]">
+          CONTACT SUPPORT <ArrowRight size={15} />
+        </Link>
       </AuthShell>
     )
   }
-
   if (mode === "register") {
     return (
       <AuthShell mode="register">
@@ -575,21 +333,7 @@ export default function Auth({ mode = "login" }) {
           <ArrowRight size={15} />
         </button>
       </form>
-
-      <button
-        type="button"
-        onClick={handleDemoLogin}
-        disabled={busy}
-        className="mt-4 w-full border border-[#a98450] bg-[#f4efe6] px-6 py-4 text-[10px] tracking-[0.2em] text-[#514333] transition hover:bg-[#e9dfcf] disabled:opacity-50"
-      >
-        {busy ? "PLEASE WAIT..." : "CONTINUE WITH DEMO ACCOUNT"}
-      </button>
-
-      <p className="mt-3 text-center text-[10px] text-[#8b8176]">
-        Demo: demo@lakhnavi.com / Demo@123
-      </p>
-
-      <div className="my-8 flex items-center gap-4">
+<div className="my-8 flex items-center gap-4">
         <span className="h-px flex-1 bg-[#e9e2d8]" />
         <span className="text-[9px] uppercase tracking-widest text-[#aaa196]">New here?</span>
         <span className="h-px flex-1 bg-[#e9e2d8]" />
@@ -605,4 +349,5 @@ export default function Auth({ mode = "login" }) {
     </AuthShell>
   )
 }
+
 

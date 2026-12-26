@@ -27,7 +27,6 @@ export async function apiRequest(path, options = {}) {
   const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    if (response.status === 401) setToken("");
     throw new Error(data.message || `Request failed (${response.status})`);
   }
 
@@ -94,6 +93,7 @@ export const api = {
     return apiRequest(`/admin/reports?${query.toString()}`);
   }
 };
+
 
 
 
