@@ -21,6 +21,7 @@ import AdminDashboard from "./admin/pages/AdminDashboard"
 import AdminAnalytics from "./admin/pages/AdminAnalytics"
 import AdminReports from "./admin/pages/AdminReports"
 import AdminModulePage from "./admin/pages/AdminModulePage"
+import Payments from "./admin/pages/Payments"
 import Shipping from "./admin/pages/Shipping"
 import Categories from "./admin/pages/Categories"
 import AdminLogin from "./admin/pages/AdminLogin"
@@ -144,6 +145,7 @@ function App() {
             <Route path="reports" element={<AdminReports />} />
             <Route path="categories" element={<Categories />} />
             <Route path="shipping" element={<Shipping />} />
+            <Route path="payments" element={<Payments />} />
             <Route path=":section" element={<AdminModulePage />} />
           </Route>
           <Route path="*" element={<StorePages />} />

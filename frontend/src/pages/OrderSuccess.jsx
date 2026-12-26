@@ -1,7 +1,7 @@
 import { Link, useLocation, useParams } from "react-router-dom"
 import { CheckCircle2, Package, ArrowRight, CreditCard, ShieldCheck } from "lucide-react"
 
-const money = (value) => \`?\${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}\`
+const money = (value) => String.fromCharCode(0x20B9) + Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })
 
 export default function OrderSuccess() {
   const { id } = useParams()
@@ -44,7 +44,7 @@ export default function OrderSuccess() {
           <p className="mt-2 text-xl font-medium tracking-wider">{orderReference}</p>
           {createdAt && !Number.isNaN(createdAt.getTime()) && <p className="mt-2 text-xs text-brand-muted">{createdAt.toLocaleString("en-IN")}</p>}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className={\`inline-flex items-center gap-2 px-3 py-2 \${paid ? "bg-[#e7eee5] text-[#315b3d]" : "bg-[#f1e9dc] text-[#785a2c]"}\`}>
+            <span className={`inline-flex items-center gap-2 px-3 py-2 ${paid ? "bg-[#e7eee5] text-[#315b3d]" : "bg-[#f1e9dc] text-[#785a2c]"}`}>
               <ShieldCheck size={14} /> Payment {paid ? "Paid" : "Pending"}
             </span>
             <span className="inline-flex items-center gap-2 bg-[#eee9e1] px-3 py-2 text-brand-dark"><CreditCard size={14} /> {paymentLabel}</span>
@@ -55,7 +55,7 @@ export default function OrderSuccess() {
           <h2 className="font-display text-2xl">Order summary</h2>
           <div className="mt-5 space-y-4">
             {items.map((item, index) => (
-              <div key={\`\${item.id || item.productId || item.name}-\${item.size || "na"}-\${index}\`} className="flex items-center gap-4 border-b border-[#e8e0d6] pb-4">
+              <div key={`${item.id || item.productId || item.name}-${item.size || "na"}-${index}`} className="flex items-center gap-4 border-b border-[#e8e0d6] pb-4">
                 {item.image ? <img src={item.image} alt={item.name || "Order item"} className="h-20 w-16 object-cover" /> : <div className="flex h-20 w-16 items-center justify-center bg-[#eee9e1]"><Package size={20} className="text-brand-muted" /></div>}
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-lg">{item.name || "Product"}</p>
@@ -78,7 +78,7 @@ export default function OrderSuccess() {
           <p className="mt-3 text-sm leading-6">{customer.name || "Customer"}</p>
           <p className="text-sm leading-6 text-brand-muted">
             {[customer.address, customer.landmark, customer.city, customer.state].filter(Boolean).join(", ")}
-            {customer.pincode ? \` - \${customer.pincode}\` : ""}
+            {customer.pincode ? ` - ${customer.pincode}` : ""}
           </p>
           <p className="mt-2 text-xs text-brand-muted">{[customer.phone, customer.email].filter(Boolean).join(" ? ")}</p>
           <p className="mt-3 text-xs text-brand-muted">Payment method: {paymentLabel}</p>
