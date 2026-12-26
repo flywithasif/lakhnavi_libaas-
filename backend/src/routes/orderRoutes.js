@@ -1,11 +1,12 @@
-const router = require("express").Router();
+﻿const router = require("express").Router();
 const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 const ShippingSettings = require("../models/ShippingSettings");
+const Discount = require("../models/Discount");
 const { protect, adminOnly } = require("../middleware/auth");
-const { createGatewayOrder, verifyPayment } = require("../services/razorpayService");
+const { createGatewayOrder, verifyPayment, verifyWebhookSignature, createRefund } = require("../services/razorpayService");
 const { sendEmail } = require("../services/emailService");
 
 async function releaseReservedStock(orderId) {
@@ -39,6 +40,7 @@ router.post("/", async (req, res, next) => {
 
   try {
     const { customer, shippingAddress, items, paymentMethod } = req.body;
+    const couponCode = String(req.body.couponCode || "").trim().toUpperCase();
 
     if (
       !customer?.name || !customer?.email || !customer?.phone ||
@@ -112,7 +114,38 @@ router.post("/", async (req, res, next) => {
         const flatRate = Number(shippingConfig?.flatRate ?? 99);
         const shippingEnabled = shippingConfig?.enabled !== false;
         const shipping = !shippingEnabled || subtotal >= freeThreshold ? 0 : flatRate;
-        const total = subtotal + shipping;
+        let discountAmount = 0;
+        if (couponCode) {
+          const discount = await Discount.findOne({ code: couponCode }).session(session);
+          const now = new Date();
+          if (!discount || !discount.isActive ||
+              (discount.startsAt && now < discount.startsAt) ||
+              (discount.expiresAt && now > discount.expiresAt) ||
+              (discount.usageLimit > 0 && discount.usedCount >= discount.usageLimit) ||
+              subtotal < Number(discount?.minOrder || 0) ||
+              (discount.type === "percentage" && discount.value > 100)) {
+            throw Object.assign(new Error("Coupon is invalid, expired, or no longer available."), { status: 400 });
+          }
+
+          if (discount.type === "percentage") {
+            const raw = subtotal * discount.value / 100;
+            discountAmount = Math.min(Math.round(raw), discount.maxDiscount > 0 ? discount.maxDiscount : raw, subtotal);
+          } else {
+            discountAmount = Math.min(Number(discount.value), subtotal);
+          }
+
+          const usageFilter = { _id: discount._id };
+          if (discount.usageLimit > 0) usageFilter.usedCount = { $lt: discount.usageLimit };
+          const usage = await Discount.updateOne(usageFilter, { $inc: { usedCount: 1 } }, { session });
+          if (usage.modifiedCount !== 1) {
+            throw Object.assign(new Error("Coupon usage limit reached. Please try another coupon."), { status: 409 });
+          }
+        }
+
+        const total = Math.max(0, subtotal + shipping - discountAmount);
+        if (paymentMethod === "razorpay" && total < 1) {
+          throw Object.assign(new Error("Online payment amount must be at least ?1."), { status: 400 });
+        }
         const orderNumber = `LL-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
         const [order] = await Order.create([{
@@ -122,6 +155,8 @@ router.post("/", async (req, res, next) => {
           items: verifiedItems,
           subtotal,
           shipping,
+          discount: discountAmount,
+          couponCode: couponCode || "",
           total,
           paymentMethod,
           paymentStatus: "pending",
@@ -151,6 +186,10 @@ router.post("/", async (req, res, next) => {
           orderNumber: createdOrder.orderNumber,
           amount: gatewayOrder.amount,
           currency: gatewayOrder.currency,
+          subtotal: createdOrder.subtotal,
+          shipping: createdOrder.shipping,
+          discount: createdOrder.discount,
+          total: createdOrder.total,
           razorpayOrderId: gatewayOrder.id,
           keyId: process.env.RAZORPAY_KEY_ID
         });
@@ -160,6 +199,12 @@ router.post("/", async (req, res, next) => {
           paymentStatus: "failed",
           orderStatus: "cancelled"
         });
+        if (createdOrder.couponCode) {
+          await Discount.updateOne(
+            { code: createdOrder.couponCode, usedCount: { $gt: 0 } },
+            { $inc: { usedCount: -1 } }
+          );
+        }
         throw gatewayError;
       }
     }
@@ -167,13 +212,16 @@ router.post("/", async (req, res, next) => {
     await sendEmail({
       to: customer.email,
       subject: `Order received - ${createdOrder.orderNumber}`,
-      htmlContent: `<h2>Thank you for shopping with Lakhnavi Libaas</h2><p>Your order ${createdOrder.orderNumber} has been received.</p><p>Total: Ã¢â€šÂ¹${createdOrder.total}</p>`
+      htmlContent: `<h2>Thank you for shopping with Lakhnavi Libaas</h2><p>Your order ${createdOrder.orderNumber} has been received.</p><p>Total: ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹${createdOrder.total}</p>`
     }).catch(err => console.error("Order email failed:", err.message));
 
     return res.status(201).json({
       message: "Order placed",
       orderId: createdOrder._id,
       orderNumber: createdOrder.orderNumber,
+      subtotal: createdOrder.subtotal,
+      shipping: createdOrder.shipping,
+      discount: createdOrder.discount,
       total: createdOrder.total
     });
   } catch (error) {
@@ -201,6 +249,7 @@ router.post("/verify-payment", async (req, res, next) => {
 
     const session = await mongoose.startSession();
     let order;
+    let paymentJustConfirmed = false;
 
     try {
       await session.withTransaction(async () => {
@@ -223,6 +272,7 @@ router.post("/verify-payment", async (req, res, next) => {
 
         order.paymentStatus = "paid";
         order.orderStatus = "confirmed";
+        paymentJustConfirmed = true;
         order.razorpayPaymentId = razorpay_payment_id;
         await order.save({ session });
       });
@@ -230,7 +280,7 @@ router.post("/verify-payment", async (req, res, next) => {
       await session.endSession();
     }
 
-    if (order.paymentStatus === "paid") {
+    if (paymentJustConfirmed) {
       await sendEmail({
         to: order.customer.email,
         subject: `Payment confirmed - ${order.orderNumber}`,
@@ -451,5 +501,125 @@ router.patch("/:id/status", protect, adminOnly, async (req, res, next) => {
   }
 });
 
+
+// Razorpay webhook: signature is verified against the exact raw request body.
+router.post("/webhook", async (req, res, next) => {
+  try {
+    const signature = req.headers["x-razorpay-signature"];
+    if (!verifyWebhookSignature(req.rawBody, signature)) {
+      return res.status(400).json({ message: "Invalid webhook signature" });
+    }
+
+    const event = req.body?.event;
+    const entity = req.body?.payload?.payment?.entity;
+    const refundEntity = req.body?.payload?.refund?.entity;
+
+    if (event === "payment.captured" && entity?.order_id) {
+      const order = await Order.findOne({ razorpayOrderId: entity.order_id });
+      if (order && order.paymentStatus !== "paid" && order.orderStatus !== "cancelled") {
+        order.paymentStatus = "paid";
+        order.orderStatus = "confirmed";
+        order.razorpayPaymentId = entity.id;
+        await order.save();
+        await sendEmail({
+          to: order.customer.email,
+          subject: `Payment confirmed - ${order.orderNumber}`,
+          htmlContent: `<h2>Payment received</h2><p>Your payment for order ${order.orderNumber} is confirmed.</p>`
+        }).catch(err => console.error("Payment email failed:", err.message));
+      }
+    } else if (event === "payment.failed" && entity?.order_id) {
+      await Order.updateOne(
+        { razorpayOrderId: entity.order_id, paymentStatus: "pending" },
+        { $set: { paymentStatus: "failed" } }
+      );
+    } else if ((event === "refund.processed" || event === "refund.failed") && refundEntity?.id) {
+      const order = await Order.findOne({
+        "refund.transactions.razorpayRefundId": refundEntity.id
+      });
+      if (order) {
+        const transaction = order.refund.transactions.find(
+          item => item.razorpayRefundId === refundEntity.id
+        );
+        if (transaction) {
+          transaction.status = event === "refund.processed" ? "completed" : "failed";
+          if (event === "refund.failed") {
+            order.refund.amount = Math.max(0, Number(order.refund.amount || 0) - Number(transaction.amount || 0));
+          }
+          const completedAmount = order.refund.transactions
+            .filter(item => item.status === "completed")
+            .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+          order.refund.status = event === "refund.processed" ? "completed" : "failed";
+          order.refund.completedAt = event === "refund.processed" ? new Date() : null;
+          order.refund.transactionReference = refundEntity.id;
+          if (completedAmount >= Number(order.total || 0)) {
+            order.paymentStatus = "refunded";
+          }
+          await order.save();
+        }
+      }
+    }
+
+    return res.json({ received: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Admin-only Razorpay refund. Amount is in rupees; gateway receives paise.
+router.post("/:id/refund", protect, adminOnly, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: "Invalid order ID" });
+    }
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    if (order.paymentMethod !== "razorpay" || order.paymentStatus !== "paid" || !order.razorpayPaymentId) {
+      return res.status(409).json({ message: "Only paid Razorpay orders can be refunded" });
+    }
+
+    const amount = Number(req.body.amount);
+    const alreadyCommitted = Number(order.refund?.amount || 0);
+    if (!Number.isFinite(amount) || amount <= 0 || amount > Number(order.total) - alreadyCommitted + 0.001) {
+      return res.status(400).json({ message: "Enter a valid refund amount within the remaining refundable balance" });
+    }
+
+    const gatewayRefund = await createRefund(
+      order.razorpayPaymentId,
+      Math.round(amount * 100),
+      { orderNumber: order.orderNumber, adminNote: String(req.body.note || "").slice(0, 250) }
+    );
+
+    order.refund.transactions.push({
+      razorpayRefundId: gatewayRefund.id,
+      amount,
+      status: gatewayRefund.status === "processed" ? "completed" : "processing",
+      createdAt: new Date()
+    });
+    order.refund.amount = alreadyCommitted + amount;
+    order.refund.status = gatewayRefund.status === "processed" ? "completed" : "processing";
+    order.refund.method = "razorpay";
+    order.refund.transactionReference = gatewayRefund.id;
+    order.refund.note = String(req.body.note || "").slice(0, 500);
+    if (gatewayRefund.status === "processed" && order.refund.amount >= Number(order.total)) {
+      order.paymentStatus = "refunded";
+    }
+    await order.save();
+
+    return res.json({
+      message: "Refund submitted to Razorpay",
+      refund: {
+        id: gatewayRefund.id,
+        amount,
+        status: gatewayRefund.status,
+        paymentStatus: order.paymentStatus
+      },
+      order
+    });
+  } catch (error) {
+    if (error.statusCode) return res.status(error.statusCode).json({ message: error.error?.description || error.message });
+    next(error);
+  }
+});
 module.exports = router;
+
 

@@ -90,7 +90,13 @@ const orderSchema = new mongoose.Schema({
     method: { type: String, default: "" },
     transactionReference: { type: String, default: "" },
     note: { type: String, default: "" },
-    completedAt: { type: Date, default: null }
+    completedAt: { type: Date, default: null },
+    transactions: [{
+      razorpayRefundId: { type: String, required: true },
+      amount: { type: Number, required: true, min: 0 },
+      status: { type: String, enum: ["processing", "completed", "failed"], default: "processing" },
+      createdAt: { type: Date, default: Date.now }
+    }]
   },  // True means stock is currently deducted/reserved for this order.
   stockDeducted: { type: Boolean, default: false }
 }, { timestamps: true });
@@ -99,5 +105,6 @@ orderSchema.index({ "customer.email": 1, createdAt: -1 });
 orderSchema.index({ orderStatus: 1, paymentStatus: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Order", orderSchema);
+
 
 
