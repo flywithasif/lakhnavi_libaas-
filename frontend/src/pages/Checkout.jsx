@@ -28,6 +28,17 @@ function mapAddress(address = {}) {
   }
 }
 
+function loadRazorpayCheckout() {
+  return new Promise((resolve, reject) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => reject(new Error("Unable to load Razorpay checkout. Please try again."));
+    document.body.appendChild(script);
+  });
+}
+
 export default function Checkout() {
   const { items, clearCart } = useCart()
   const navigate = useNavigate()
@@ -228,38 +239,120 @@ export default function Checkout() {
     setCouponInput("")
     setCouponMessage("Coupon removed.")
   }
-  function placeOrder(event) {
-    event.preventDefault()
-    if (!items.length || placing) return
+  async function placeOrder(event) {
+    event.preventDefault();
+    if (!items.length || placing) return;
 
-    setPlacing(true)
-    setError("")
+    setPlacing(true);
+    setError("");
 
     try {
-      const existing = JSON.parse(
-        localStorage.getItem("lakhnavi-orders") || "[]"
-      )
+      const payload = {
+        customer: {
+          name: form.name.trim(),
+          email: form.email.trim().toLowerCase(),
+          phone: form.phone.replace(/\\D/g, "")
+        },
+        shippingAddress: {
+          address: form.address.trim(),
+          landmark: form.landmark.trim(),
+          city: form.city.trim(),
+          state: form.state.trim(),
+          pincode: form.pincode.trim()
+        },
+        items: items.map(item => ({
+          productId: String(item.id),
+          quantity: Number(item.quantity),
+          size: String(item.size || "")
+        })),
+        paymentMethod: payment === "online" ? "razorpay" : "cod",
+        couponCode: coupon?.code || ""
+      };
 
-      const order = {
-        id: `LL${Date.now().toString().slice(-9)}`,
-        createdAt: new Date().toISOString(),
-        customer: { ...form },
-        items: items.map(item => ({ ...item })),
-        subtotal, shipping, discount: discountAmount, couponCode: coupon?.code || "", total,
-        paymentMethod: payment,
-        paymentStatus: "Pending",
-        status: "Pending"
+      const result = await apiRequest("/orders", {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+
+      if (payment === "cod") {
+        const order = {
+          id: result.orderId,
+          orderNumber: result.orderNumber,
+          createdAt: new Date().toISOString(),
+          customer: { ...form },
+          items: items.map(item => ({ ...item })),
+          total: Number(result.total),
+          paymentMethod: "cod",
+          paymentStatus: "pending",
+          status: "placed"
+        };
+        clearCart();
+        navigate(`/order-success/${result.orderId}`, { state: { order } });
+        return;
       }
 
-      localStorage.setItem(
-        "lakhnavi-orders",
-        JSON.stringify([order, ...existing])
-      )
-      clearCart()
-      navigate(`/order-success/${order.id}`, { state: { order } })
-    } catch {
-      setError("Order save nahi ho paya. Please try again.")
-      setPlacing(false)
+      if (!result.keyId || !result.razorpayOrderId || !result.amount) {
+        throw new Error("Razorpay order details are incomplete. Please contact support.");
+      }
+
+      await loadRazorpayCheckout();
+
+      const options = {
+        key: result.keyId,
+        amount: result.amount,
+        currency: result.currency || "INR",
+        name: "Lakhnavi Libaas",
+        description: `Order ${result.orderNumber}`,
+        order_id: result.razorpayOrderId,
+        prefill: {
+          name: form.name,
+          email: form.email,
+          contact: form.phone
+        },
+        notes: {
+          orderNumber: result.orderNumber
+        },
+        theme: { color: "#071A32" },
+        modal: {
+          ondismiss: () => setPlacing(false)
+        },
+        handler: async response => {
+          try {
+            const verified = await apiRequest("/orders/verify-payment", {
+              method: "POST",
+              body: JSON.stringify(response)
+            });
+
+            const order = {
+              id: verified.orderId || result.orderId,
+              orderNumber: verified.orderNumber || result.orderNumber,
+              createdAt: new Date().toISOString(),
+              customer: { ...form },
+              items: items.map(item => ({ ...item })),
+              total: Number(result.amount) / 100,
+              paymentMethod: "razorpay",
+              paymentStatus: "paid",
+              status: "confirmed"
+            };
+
+            clearCart();
+            navigate(`/order-success/${order.id}`, { state: { order } });
+          } catch (verificationError) {
+            setError(verificationError.message || "Payment verification failed. Please contact support with your order number: " + result.orderNumber);
+            setPlacing(false);
+          }
+        }
+      };
+
+      const razorpay = new window.Razorpay(options);
+      razorpay.on("payment.failed", response => {
+        setError(response?.error?.description || "Payment failed. Your cart is safe. Please try again.");
+        setPlacing(false);
+      });
+      razorpay.open();
+    } catch (e) {
+      setError(e.message || "Unable to place order. Please try again.");
+      setPlacing(false);
     }
   }
 
@@ -443,7 +536,7 @@ export default function Checkout() {
             {/* COUPON */}
             <section className="rounded-xl border border-[#e9e2d9] bg-white p-4 md:p-5">
               <h2 className="mb-3 text-sm font-semibold text-[#29241f]">Apply discount coupon</h2>
-              <form onSubmit={applyCoupon} className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
                   value={couponInput}
                   onChange={event => setCouponInput(event.target.value.toUpperCase())}
@@ -454,7 +547,7 @@ export default function Checkout() {
                 {coupon
                   ? <button type="button" onClick={removeCoupon} className="rounded-lg border border-[#8b5960] px-4 py-3 text-xs font-semibold text-[#8b5960]">REMOVE</button>
                   : <button type="submit" disabled={couponBusy || !couponInput.trim()} className="rounded-lg bg-brand-dark px-5 py-3 text-xs font-semibold text-white disabled:opacity-50">{couponBusy ? "CHECKING..." : "APPLY"}</button>}
-              </form>
+              </div>
               {couponMessage && <p className={`mt-2 text-[11px] ${coupon ? "text-green-700" : "text-[#8b5960]"}`}>{couponMessage}</p>}
               {coupon && <p className="mt-2 text-[11px] text-green-700">Applied: {coupon.code} · Saving {money(discountAmount)}</p>}
             </section>
@@ -496,7 +589,7 @@ export default function Checkout() {
 
               <div className="mt-5 flex items-start gap-2 rounded-lg bg-[#f8f5ef] p-3 text-[10px] leading-5 text-[#817970]">
                 <Lock size={14} className="mt-0.5 shrink-0 text-brand-burgundy" />
-                <p>Your order and payment are in preview mode. Live order processing will be connected later.</p>
+                <p>Your order is securely processed. Online payments are verified by Razorpay.</p>
               </div>
               <Link to="/cart" className="mt-4 block text-center text-[10px] text-brand-burgundy hover:underline">Edit shopping bag</Link>
             </div>
